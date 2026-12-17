@@ -23,6 +23,7 @@ export default async function LooqBook() {
                 </Link>
                 <div className="text-sm font-medium">{e.look.title}</div>
                 <div className="text-xs text-neutral-500">by <Link href={`/s/${e.producer.slug}`} className="underline">{e.producer.displayName}</Link></div>
+                <Link href={`/request/${e.entry.id}`} className="block rounded-full bg-violet-600 px-3 py-1.5 text-center text-xs font-medium text-white">Request this look</Link>
                 <div className="flex items-center justify-between text-xs">
                   <label className="flex items-center gap-1"><input type="checkbox" name="id" value={e.entry.id} /> Compare</label>
                   <button formAction={removeFromBook} name="removeId" value={e.entry.id} className="text-neutral-500 hover:text-red-600">Remove</button>

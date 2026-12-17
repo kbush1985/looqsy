@@ -57,7 +57,7 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
             ))}
           </div>
           {saved ? (
-            <Link href="/book" className="block rounded-full border border-violet-600 px-4 py-3 text-center font-medium text-violet-700">Saved to your LOOQ BOOK</Link>
+            <Link href={`/request/${saved.id}`} className="block rounded-full bg-violet-600 px-4 py-3 text-center font-medium text-white">Saved · Request this look from {producer?.displayName ?? 'the stylist'}</Link>
           ) : (
             <form action={saveToBook}><input type="hidden" name="id" value={t.id} /><button className="w-full rounded-full bg-violet-600 px-4 py-3 font-medium text-white">Save to LOOQ BOOK</button></form>
           )}

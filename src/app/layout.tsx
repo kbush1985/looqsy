@@ -23,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Suspense fallback={null}>
               <Show when="signed-in">
                 <Link href="/book">LOOQ BOOK</Link>
+                <Link href="/bookings">Bookings</Link>
                 <UserButton />
               </Show>
               <Show when="signed-out">

@@ -9,6 +9,7 @@ import { appUrl } from '@/lib/url';
 import { LOOK_ATTRIBUTES, WEEKDAYS, minutesToLabel, money } from '@/lib/format';
 import { ActionForm } from '@/components/action-form';
 import { Field, VerificationBadge, inputCls } from '@/components/fields';
+import { StudioBookings } from './bookings';
 import { saveProfile, addService, toggleService, addAvailability, removeAvailability, addLook, deleteLook } from './actions';
 
 type Producer = typeof schema.producers.$inferSelect;
@@ -61,6 +62,8 @@ export default async function Studio() {
         <h1 className="text-2xl font-bold">{p.displayName}</h1>
         <VerificationBadge state={p.verification} />
       </div>
+
+      <StudioBookings producerId={p.id} />
 
       <Section title="Share your portfolio">
         <p className="text-sm text-neutral-600">Send this link or show the QR code to your clients. They can try your looks on their own photo and request a booking.</p>
