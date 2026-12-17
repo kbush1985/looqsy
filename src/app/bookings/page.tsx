@@ -3,7 +3,9 @@ import { desc, eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { formatWhen } from '@/lib/time';
-import { cancelBooking } from './actions';
+import { cancelBooking, submitOutcome } from './actions';
+import { ActionForm } from '@/components/action-form';
+import { inputCls } from '@/components/fields';
 
 const STATUS: Record<string, string> = {
   requested: 'Waiting for the stylist', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', completed: 'Completed',
@@ -12,8 +14,9 @@ const STATUS: Record<string, string> = {
 export default async function MyBookings({ searchParams }: { searchParams: Promise<{ requested?: string }> }) {
   const user = await requireUser();
   const { requested } = await searchParams;
-  const rows = await db.select({ b: schema.bookings, s: schema.services, p: schema.producers })
+  const rows = await db.select({ b: schema.bookings, s: schema.services, p: schema.producers, o: schema.outcomes })
     .from(schema.bookings)
+    .leftJoin(schema.outcomes, eq(schema.outcomes.bookingId, schema.bookings.id))
     .innerJoin(schema.services, eq(schema.bookings.serviceId, schema.services.id))
     .innerJoin(schema.producers, eq(schema.bookings.producerId, schema.producers.id))
     .where(eq(schema.bookings.clientId, user.id))
@@ -24,14 +27,37 @@ export default async function MyBookings({ searchParams }: { searchParams: Promi
       {requested && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Request sent. You’ll get an email when the stylist responds.</p>}
       {rows.length === 0 ? <p className="text-neutral-600">No bookings yet. Request one from a look in your <Link href="/book" className="underline">LOOQ BOOK</Link>.</p> : (
         <ul className="divide-y divide-neutral-100">
-          {rows.map(({ b, s, p }) => (
-            <li key={b.id} className="flex items-center justify-between gap-2 py-3 text-sm">
+          {rows.map(({ b, s, p, o }) => (
+            <li key={b.id} className="space-y-2 py-3 text-sm">
+              <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="font-medium">{s.name} with <Link href={`/s/${p.slug}`} className="underline">{p.displayName}</Link></div>
                 <div className="text-neutral-600">{formatWhen(b.startsAt)} · {STATUS[b.status]}</div>
               </div>
               {(b.status === 'requested' || b.status === 'confirmed') && b.startsAt > new Date() && (
                 <form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><button className="text-xs text-neutral-500 hover:text-red-600">Cancel</button></form>
+              )}
+              </div>
+              {o ? <p className="text-xs text-emerald-700">Thanks for sharing your result ({o.rating}/5).</p>
+                : (b.status === 'completed' || (b.status === 'confirmed' && b.startsAt <= new Date())) && (
+                <details className="rounded-xl bg-violet-50 p-3" open>
+                  <summary className="cursor-pointer font-medium">How did it turn out?</summary>
+                  <ActionForm action={submitOutcome} submitLabel="Share my result" className="mt-2 space-y-2">
+                    <input type="hidden" name="id" value={b.id} />
+                    <label className="block text-xs">Photo of your finished look (optional)
+                      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="mt-1 block" />
+                    </label>
+                    <fieldset className="flex gap-1">
+                      <legend className="mb-1 text-xs">How close is it to the look you wanted?</legend>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <label key={n} className="cursor-pointer rounded-full border border-neutral-300 px-3 py-1 has-[:checked]:border-violet-600 has-[:checked]:bg-violet-600 has-[:checked]:text-white">
+                          <input type="radio" name="rating" value={n} className="sr-only" required />{n}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <textarea name="comment" rows={2} placeholder="Anything to add? (optional)" className={inputCls} />
+                  </ActionForm>
+                </details>
               )}
             </li>
           ))}
