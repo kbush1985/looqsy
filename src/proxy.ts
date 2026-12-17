@@ -2,7 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
 // Public: landing, discovery, stylist portfolios and share links, sign-in. Everything else needs an account.
 const isPublic = createRouteMatcher([
-  '/', '/looks(.*)', '/stylists(.*)', '/s/(.*)', '/sign-in(.*)', '/sign-up(.*)', '/api/files(.*)', '/api/jobs/run',
+  '/', '/looks(.*)', '/stylists(.*)', '/s/(.*)', '/sign-in(.*)', '/sign-up(.*)', '/api/files(.*)', '/api/jobs/run', '/api/track',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
