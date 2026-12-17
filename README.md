@@ -24,6 +24,14 @@ Smoke test for the try-on queue (uses the mock provider):
 
     npx tsx --conditions=react-server --env-file=.env scripts/smoke-queue.mts
 
+## Deploying (confirmed hosting: Vercel, Neon, Cloudflare R2)
+
+1. **Neon**: create a project and copy its pooled connection string into `DATABASE_URL`. Run `npm run db:migrate` against it.
+2. **Cloudflare R2**: create a private bucket and an API token with read/write on it. Set `STORAGE_DRIVER=s3`, `S3_BUCKET`, `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+3. **Clerk**: create an application and set the two Clerk keys.
+4. **Vercel**: import the GitHub repo and add the variables from `.env.example`, including `APP_URL`, `CRON_SECRET` and `ADMIN_EMAILS`.
+   Try-ons start processing right after each request. As a fallback, call `GET /api/jobs/run` with `Authorization: Bearer $CRON_SECRET` on a schedule (Vercel Cron sends this header automatically; Hobby plans only allow daily crons).
+
 ## Build sequence
 
 1. Foundation: auth, roles, schema, storage, engine adapter, job queue, funnel events. ← this branch
