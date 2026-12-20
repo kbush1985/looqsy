@@ -1,8 +1,7 @@
-# Versions to confirm in hosting step 4 against the Experiment 002 outputs.
+# Versions tested on an A100 pod on 20 Dec 2026 against the Experiment 002 outputs (hosting step 4a).
 runpod==2.5.0
 diffusers==0.43.0
 transformers==5.27.1
-peft==0.22.0
 accelerate==1.16.0
 safetensors
 huggingface_hub
@@ -10,3 +9,4 @@ pillow
 numpy
 opencv-python-headless
 requests
+mediapipe==1.5.0

@@ -11,6 +11,8 @@ import torch
 from PIL import Image
 from transformers import SegformerImageProcessor, SegformerForSemanticSegmentation
 
+# PARSER_BACKEND=mediapipe (Apache 2.0, step 5) or celeba (Experiment 002's parser, research-only licence).
+BACKEND = os.environ.get("PARSER_BACKEND", "celeba")
 PARSER = os.environ.get("FACE_PARSER", "jonathandinu/face-parsing")
 SKIN, GLASSES, L_BROW, R_BROW, HAIR, EARRING = 1, 3, 6, 7, 13, 15
 
@@ -37,3 +39,7 @@ def parse(im: Image.Image) -> np.ndarray:
 def wears_glasses(lab: np.ndarray) -> bool:
     # Experiment 002 used "more than 300 glasses pixels" on photos about 1024 px tall; scale by area.
     return int((lab == GLASSES).sum()) > 300 * lab.size / (1024 * 768)
+
+
+if BACKEND == "mediapipe":
+    from parsing_mp import parse, wears_glasses  # noqa: F811,E402

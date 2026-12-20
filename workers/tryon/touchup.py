@@ -5,6 +5,8 @@ import cv2
 from PIL import Image
 from parsing import parse, SKIN, L_BROW, R_BROW, HAIR
 
+MAX_PX = 3000
+
 
 def touchup(im: Image.Image):
     a = np.array(im.convert("RGB"))
@@ -45,5 +47,9 @@ def touchup(im: Image.Image):
     if not m.any():
         return im, 0
     m = cv2.dilate(m, np.ones((5, 5), np.uint8))
+    # A real part line is thin: Experiment 002 and the 20 Dec worker test removed 1,300-2,300 px at about
+    # 1024 px tall. Much larger detections were smudges over the puff, so leave the image alone.
+    if (m > 0).sum() > MAX_PX * m.size / (1024 * 768):
+        return im, 0
     out = cv2.inpaint(cv2.cvtColor(a, cv2.COLOR_RGB2BGR), m, 7, cv2.INPAINT_TELEA)
     return Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB)), int((m > 0).sum())

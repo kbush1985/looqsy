@@ -1,6 +1,7 @@
 """Try-on generation with the confirmed baseline (manuscript decision 11):
 Qwen-Image-Edit-2511 + 8-step Lightning adapter, steps 8, true_cfg 1.0, round 2 prompt."""
 import os
+import time
 import torch
 from PIL import Image
 from diffusers import QwenImageEditPlusPipeline
@@ -20,14 +21,46 @@ GLASSES_OFF = "She is not wearing glasses; do not add glasses or any new accesso
 _pipe = None
 
 
+@torch.no_grad()
+def merge_lightning(transformer) -> int:
+    """Adds the 8-step Lightning adapter straight into the transformer weights on the GPU
+    (W += alpha/rank * up @ down). Tested 20 Dec 2026: same images as diffusers' load_lora_weights +
+    fuse_lora (PSNR 37-41 dB, the same as run-to-run noise), but about 1 s instead of 144 s at start-up."""
+    from huggingface_hub import hf_hub_download
+    from safetensors.torch import load_file
+    cache = os.environ.get("BAKED_HF_HOME", "/opt/hf") + "/hub"
+    try:  # baked into the image, so no network call at start-up
+        path = hf_hub_download(LORA_REPO, LORA_FILE, cache_dir=cache, local_files_only=True)
+    except Exception:
+        path = hf_hub_download(LORA_REPO, LORA_FILE, cache_dir=cache)
+    sd = load_file(path, device="cuda")
+    mods = dict(transformer.named_modules())
+    n = 0
+    for k in sd:
+        if not k.endswith(".lora_down.weight"):
+            continue
+        name = k[: -len(".lora_down.weight")]
+        down, up = sd[k].float(), sd[name + ".lora_up.weight"].float()
+        alpha = sd.get(name + ".alpha")
+        scale = float(alpha) / down.shape[0] if alpha is not None else 1.0
+        w = mods[name].weight
+        w.add_((scale * (up @ down)).to(w.dtype))
+        n += 1
+    if n != 720:
+        raise RuntimeError(f"Lightning adapter merged {n} layers, expected 720")
+    return n
+
+
 def load():
     global _pipe
     if _pipe is None:
         # Prefer the endpoint's RunPod model cache; fall back to downloading (pods, local tests).
         kw = {"cache_dir": RUNPOD_CACHE, "local_files_only": True} if os.path.isdir(RUNPOD_CACHE) else {}
+        t0 = time.time()
         pipe = QwenImageEditPlusPipeline.from_pretrained(MODEL, torch_dtype=torch.bfloat16, **kw).to("cuda")
-        pipe.load_lora_weights(LORA_REPO, weight_name=LORA_FILE, cache_dir=os.environ.get("BAKED_HF_HOME", "/opt/hf") + "/hub")
-        pipe.fuse_lora()
+        t1 = time.time()
+        merge_lightning(pipe.transformer)
+        print(f"load: weights {t1 - t0:.1f}s, lightning adapter {time.time() - t1:.1f}s", flush=True)
         pipe.set_progress_bar_config(disable=True)
         _pipe = pipe
     return _pipe
