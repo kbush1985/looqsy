@@ -63,6 +63,14 @@ export const looks = pgTable('looks', {
   attributes: jsonb('attributes').$type<LookAttributes>().notNull().default({}),
   readiness: readinessEnum('readiness').notNull().default('visual_reference'),
   hidden: boolean('hidden').notNull().default(false),
+  // Try-on setup (decisions 10-12): a hair-only reference made from the photo, checked by a person,
+  // plus a checked written description. A look can't be tried on with the RunPod model until approved.
+  hairRefKey: text('hair_ref_key'),
+  hairRefJobId: text('hair_ref_job_id'),
+  hairRefApprovedAt: timestamp('hair_ref_approved_at', { withTimezone: true }),
+  tryonDescription: text('tryon_description'),
+  tryonExtra: text('tryon_extra'),
+  tryonTouchup: boolean('tryon_touchup').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index('looks_producer_idx').on(t.producerId)]);
 
@@ -89,6 +97,7 @@ export const tryons = pgTable('tryons', {
   provider: text('provider'),
   model: text('model'),
   error: text('error'),
+  externalJobId: text('external_job_id'), // queue-based providers (RunPod) only
   rating: smallint('rating'), // -1 thumbs down, 1 thumbs up
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   startedAt: timestamp('started_at', { withTimezone: true }),
