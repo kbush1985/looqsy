@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ClerkProvider, Show, UserButton } from '@clerk/nextjs';
+import { StudioLink } from '@/components/studio-link';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -16,12 +17,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <ClerkProvider>
       <html lang="en">
         <body className="min-h-dvh bg-white text-neutral-900 antialiased">
-          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-neutral-100 bg-white/90 px-4 py-3 backdrop-blur">
+          <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-100 bg-white/90 px-4 py-3 backdrop-blur">
             <Link href="/" className="text-lg font-bold tracking-tight">LOOQSY</Link>
-            <nav className="flex items-center gap-4 text-sm">
+            <nav className="flex items-center gap-2.5 whitespace-nowrap text-xs sm:gap-4 sm:text-sm">
               <Link href="/looks">Looks</Link>
               <Suspense fallback={null}>
               <Show when="signed-in">
+                <Suspense fallback={null}><StudioLink /></Suspense>
                 <Link href="/book">LOOQ BOOK</Link>
                 <Link href="/bookings">Bookings</Link>
                 <UserButton />
