@@ -1,5 +1,6 @@
 'use server';
 import { eq } from 'drizzle-orm';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { db, schema } from '@/db';
 import { getAppUser, isAdminEmail } from '@/lib/auth';
@@ -13,6 +14,7 @@ export async function chooseRole(formData: FormData) {
   if (choice !== 'client' && choice !== 'producer') throw new Error('Invalid role');
   const role = isAdminEmail(user.email) ? 'admin' : choice;
   await db.update(schema.users).set({ role }).where(eq(schema.users.id, user.id));
+  revalidatePath('/', 'layout'); // the menu depends on the role
   redirect(home(role));
 }
 

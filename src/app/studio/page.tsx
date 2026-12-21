@@ -94,7 +94,7 @@ export default async function Studio() {
         <details className="rounded-xl bg-neutral-50 p-3" open={looks.length === 0}>
           <summary className="cursor-pointer text-sm font-medium">Add a look</summary>
           <ActionForm action={addLook} submitLabel="Add look" resetOnOk className="mt-3 space-y-3">
-            <Field label="Photo" hint="A clear photo of a finished style you created. JPEG, PNG or WebP, up to 10 MB.">
+            <Field label="Photo" hint="A clear photo of a finished style you created. JPEG, PNG or WebP.">
               <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required className="mt-1 block text-sm" />
             </Field>
             <Field label="Look name"><input name="title" required placeholder="Knotless bob braids" className={inputCls} /></Field>
