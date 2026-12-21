@@ -30,6 +30,8 @@ TIMEOUT = 30
 
 
 def fetch(url: str) -> Image.Image:
+    if url.startswith("data:"):  # tests only: inline images (data:image/...;base64,...)
+        return Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))).convert("RGB")
     r = requests.get(url, timeout=TIMEOUT)
     r.raise_for_status()
     return Image.open(io.BytesIO(r.content)).convert("RGB")
