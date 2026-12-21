@@ -8,7 +8,7 @@ FROM runpod/pytorch:1.4.1-cu1281-torch280-ubuntu2404
 
 ENV PYTHONUNBUFFERED=1 \
     HF_HUB_DISABLE_TELEMETRY=1 \
-    PIP_BREAK_SYSTEM_PACKAGES=1 \
+    PATH=/opt/venv/bin:$PATH \
     BAKED_HF_HOME=/opt/hf \
     PARSER_BACKEND=mediapipe \
     MP_MODELS=/opt/models
@@ -18,7 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends libegl1 libgles
 
 WORKDIR /app
 COPY workers/tryon/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# A venv on top of the base image's packages (keeps its CUDA torch) so pip never has to remove
+# Debian-installed packages such as cryptography. Same setup as the 20 Dec pod test.
+RUN python3 -m venv --system-site-packages /opt/venv && \
+    /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
 
 # Google MediaPipe hair and selfie-multiclass segmenters (Apache 2.0): the commercial-use parser (step 5).
 RUN mkdir -p /opt/models && cd /opt/models && \
