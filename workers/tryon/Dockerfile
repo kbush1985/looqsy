@@ -1,4 +1,6 @@
 # LOOQ try-on worker for RunPod Serverless (manuscript decisions 11 and 12).
+# Build from the repository root (RunPod GitHub builds use the root as context):
+#   docker build -f workers/tryon/Dockerfile .
 # Model weights for Qwen/Qwen-Image-Edit-2511 come from the endpoint's RunPod model cache
 # (/runpod-volume/huggingface-cache), so they are not in this image. The Lightning adapter and the
 # face parser are small and baked in at build time.
@@ -14,7 +16,7 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends libegl1 libgles2 libgl1 && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY requirements.txt .
+COPY workers/tryon/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Google MediaPipe hair and selfie-multiclass segmenters (Apache 2.0): the commercial-use parser (step 5).
@@ -28,5 +30,5 @@ RUN HF_HOME=/opt/hf python -c "from huggingface_hub import hf_hub_download, snap
 hf_hub_download('lightx2v/Qwen-Image-Edit-2511-Lightning', 'Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors'); \
 snapshot_download('jonathandinu/face-parsing', allow_patterns=['*.json', '*.safetensors'])"
 
-COPY *.py ./
+COPY workers/tryon/*.py ./
 CMD ["python", "-u", "handler.py"]
