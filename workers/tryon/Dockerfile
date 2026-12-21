@@ -8,6 +8,7 @@ FROM runpod/pytorch:1.4.1-cu1281-torch280-ubuntu2404
 
 ENV PYTHONUNBUFFERED=1 \
     HF_HUB_DISABLE_TELEMETRY=1 \
+    PIP_BREAK_SYSTEM_PACKAGES=1 \
     BAKED_HF_HOME=/opt/hf \
     PARSER_BACKEND=mediapipe \
     MP_MODELS=/opt/models
