@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
-import { isPublic, requireProducerFor } from '@/lib/producers';
+import { requireProducerFor } from '@/lib/producers';
 import { openSlots } from '@/lib/booking';
 import { sendEmail } from '@/lib/email';
 import { track } from '@/lib/events';
@@ -34,7 +34,7 @@ export async function requestBooking(_: ActionState, fd: FormData): Promise<Acti
       .innerJoin(schema.looks, eq(schema.tryons.lookId, schema.looks.id))
       .innerJoin(schema.producers, eq(schema.looks.producerId, schema.producers.id))
       .where(and(eq(schema.looqbookEntries.id, d.entryId), eq(schema.looqbookEntries.userId, user.id)));
-    if (!row || !isPublic(row.producer)) return { error: 'This look can no longer be booked.' };
+    if (!row || row.producer.verification === 'rejected') return { error: 'This look can no longer be booked.' };
     if (row.producer.userId === user.id) return { error: 'You can’t book yourself.' };
     const service = await db.query.services.findFirst({
       where: and(eq(schema.services.id, d.serviceId), eq(schema.services.producerId, row.producer.id), eq(schema.services.active, true)),

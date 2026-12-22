@@ -15,13 +15,6 @@
       "when": 1797794828421,
       "tag": "0001_tryon_runpod",
       "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797952834728,
-      "tag": "0002_producer_approval",
-      "breakpoints": true
     }
   ]
 }

@@ -61,8 +61,8 @@ export default function Privacy() {
       <LegalSection title="How we use information">
         <ul>
           <li>To make your previews and keep your LOOQ BOOK.</li>
-          <li>To send booking requests to stylists, and to email you about your bookings or your stylist page.</li>
-          <li>To review new stylists’ pages and license details, and prepare their portfolio photos for try-on.</li>
+          <li>To send booking requests to stylists, and to email you about your bookings.</li>
+          <li>To review stylists’ license details and prepare their portfolio photos for try-on.</li>
           <li>To understand how the app is used, fix problems and improve it.</li>
           <li>To keep the service safe, enforce our <Link href="/terms" className="text-violet-700 underline">terms</Link> and meet legal obligations.</li>
         </ul>
@@ -71,9 +71,9 @@ export default function Privacy() {
       <LegalSection title="Who sees your information">
         <ul>
           <li><strong>The stylist you ask to book.</strong> They see your name, the service and time, your note, and the preview you attached. They don’t see your original selfie or your other previews in the app.</li>
-          <li><strong>Everyone, for stylist pages.</strong> A stylist’s name, bio, service area, Instagram handle, services, prices, portfolio photos and license status are public once we approve the page. Until then, only the stylist and the LOOQSY team can see it. The license number itself is not shown publicly.</li>
+          <li><strong>Everyone, for stylist pages.</strong> A stylist’s name, bio, service area, Instagram handle, services, prices, portfolio photos and license status are public. The license number itself is not shown publicly.</li>
           <li><strong>The LOOQSY team.</strong> A small number of people who run LOOQSY can reach stored information when they need it to operate the service, give support or look into a problem.</li>
-          <li><strong>Companies that run the service for us.</strong> Vercel (app hosting), Neon (database), Cloudflare (photo storage and email forwarding), RunPod (AI servers), Clerk (sign-in) and Resend (emails the app sends). They may process information in the United States and other countries.</li>
+          <li><strong>Companies that run the service for us.</strong> Vercel (app hosting), Neon (database), Cloudflare (photo storage and email forwarding), RunPod (AI servers), Clerk (sign-in) and Resend (booking emails). They may process information in the United States and other countries.</li>
           <li><strong>When the law requires it,</strong> or when it is needed to protect someone’s safety or rights.</li>
           <li><strong>A new owner,</strong> if LOOQSY is sold or merged.</li>
         </ul>

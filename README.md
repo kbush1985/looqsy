@@ -31,7 +31,6 @@ Smoke test for the try-on queue (uses the mock provider):
 3. **Clerk**: create an application and set the two Clerk keys.
 4. **Vercel**: import the GitHub repo and add the variables from `.env.example`, including `APP_URL`, `CRON_SECRET` and `ADMIN_EMAILS`.
    To use the confirmed try-on model (decision 12): set up R2 (`STORAGE_DRIVER=s3`), run migration 0001, then set `TRYON_PROVIDER=runpod`, `RUNPOD_ENDPOINT_ID`, `RUNPOD_API_KEY` (endpoint-restricted) and `TRYON_CALLBACK_SECRET`. RunPod calls `/api/tryon/callback` when a job finishes; the try-on page checks the job itself if that call is missed. Each look then needs setting up at `/admin/looks` (hair-only reference + description, approved by a person) before clients can try it on. Worker code: `workers/tryon`.
-   New stylists' pages stay hidden until an admin approves them at `/admin`. This needs migration 0002, which must run before the code that uses it is deployed. Everyone in `ADMIN_EMAILS` is emailed when a stylist creates a profile (needs `RESEND_API_KEY` and `EMAIL_FROM`).
    Try-ons start processing right after each request. As a fallback, call `GET /api/jobs/run` with `Authorization: Bearer $CRON_SECRET` on a schedule (Vercel Cron sends this header automatically; Hobby plans only allow daily crons).
 
 ## Build sequence
