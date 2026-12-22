@@ -24,6 +24,10 @@ Smoke test for the try-on queue (uses the mock provider):
 
     npx tsx --conditions=react-server --env-file=.env scripts/smoke-queue.mts
 
+Smoke test for photo deletion, account deletion and photo metadata (local database and storage only):
+
+    npx tsx --conditions=react-server --env-file=.env scripts/smoke-deletion.mts
+
 ## Deploying (confirmed hosting: Vercel, Neon, Cloudflare R2)
 
 1. **Neon**: create a project and copy its pooled connection string into `DATABASE_URL`. Run `npm run db:migrate` against it.

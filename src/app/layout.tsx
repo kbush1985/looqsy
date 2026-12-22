@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Suspense fallback={null}><StudioLink /></Suspense>
                 <Link href="/book">LOOQ BOOK</Link>
                 <Link href="/bookings">Bookings</Link>
-                <UserButton />
+                <UserButton userProfileProps={{ appearance: { elements: { profileSection__danger: { display: 'none' } } } }} />
               </Show>
               <Show when="signed-out">
                 <Link href="/sign-in" className="rounded-full bg-violet-600 px-3 py-1.5 text-white">Sign in</Link>
