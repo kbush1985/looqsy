@@ -31,7 +31,7 @@ export async function requireUser(roles?: Role[]) {
 }
 
 // Admins are named by email in ADMIN_EMAILS (comma separated); nobody can self-select admin.
+export const adminEmails = () => (process.env.ADMIN_EMAILS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 export function isAdminEmail(email: string | null | undefined) {
-  if (!email) return false;
-  return (process.env.ADMIN_EMAILS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
+  return !!email && adminEmails().includes(email.toLowerCase());
 }

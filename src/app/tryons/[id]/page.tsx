@@ -4,6 +4,7 @@ import { after } from 'next/server';
 import { and, eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
+import { isPublic } from '@/lib/producers';
 import { storage } from '@/lib/storage';
 import { syncStaleTryon } from '@/lib/jobs';
 import { AutoRefresh } from '@/components/auto-refresh';
@@ -58,7 +59,7 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
               </form>
             ))}
           </div>
-          {producer?.verification === 'rejected' && saved ? (
+          {producer && !isPublic(producer) && saved ? (
             <p className="text-center text-sm text-neutral-600">Saved. This stylist is no longer taking requests on LOOQSY.</p>
           ) : saved ? (
             <Link href={`/request/${saved.id}`} className="block rounded-full bg-violet-600 px-4 py-3 text-center font-medium text-white">Saved · Request this look from {producer?.displayName ?? 'the stylist'}</Link>
@@ -67,7 +68,7 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
           )}
         </div>
       )}
-      {(t.status === 'succeeded' || t.status === 'failed') && look && !look.hidden && producer?.verification !== 'rejected' && (
+      {(t.status === 'succeeded' || t.status === 'failed') && look && !look.hidden && producer && isPublic(producer) && (
         <form action={retryTryon}><input type="hidden" name="id" value={t.id} /><button className="w-full rounded-full border border-neutral-300 px-4 py-2 text-sm">Try again</button></form>
       )}
     </div>

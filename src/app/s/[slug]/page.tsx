@@ -2,10 +2,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { and, asc, eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
+import { getAppUser } from '@/lib/auth';
+import { canPreview, isPublic } from '@/lib/producers';
 import { storage } from '@/lib/storage';
 import { TrackView } from '@/components/track-view';
 import { money } from '@/lib/format';
-import { VerificationBadge } from '@/components/fields';
+import { PreviewNotice, VerificationBadge } from '@/components/fields';
 
 // Public stylist portfolio. This is the share link and QR target (Producer Evangelism, manuscript ch. 30).
 export default async function StylistPage({ params, searchParams }: {
@@ -14,7 +16,9 @@ export default async function StylistPage({ params, searchParams }: {
   const { slug } = await params;
   const { ref } = await searchParams;
   const p = await db.query.producers.findFirst({ where: eq(schema.producers.slug, slug) });
-  if (!p || p.verification === 'rejected') notFound();
+  if (!p) notFound();
+  const live = isPublic(p);
+  if (!live && !canPreview(p, await getAppUser())) notFound();
   const [looks, services] = await Promise.all([
     db.query.looks.findMany({ where: and(eq(schema.looks.producerId, p.id), eq(schema.looks.hidden, false)), orderBy: asc(schema.looks.createdAt) }),
     db.query.services.findMany({ where: and(eq(schema.services.producerId, p.id), eq(schema.services.active, true)), orderBy: asc(schema.services.name) }),
@@ -23,7 +27,7 @@ export default async function StylistPage({ params, searchParams }: {
 
   return (
     <div className="space-y-6">
-      <TrackView name={ref ? 'share_link_opened' : 'producer_viewed'} props={{ producerId: p.id, ref: ref ?? null }} />
+      {live ? <TrackView name={ref ? 'share_link_opened' : 'producer_viewed'} props={{ producerId: p.id, ref: ref ?? null }} /> : <PreviewNotice />}
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">{p.displayName}</h1>
         <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-600">

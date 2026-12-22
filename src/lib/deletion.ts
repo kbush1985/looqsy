@@ -110,7 +110,7 @@ async function removeStylist(tx: Tx, p: typeof schema.producers.$inferSelect) {
   const placeholder = `deleted_${randomUUID()}`;
   await tx.insert(schema.users).values({ id: placeholder });
   await tx.update(schema.producers).set({
-    userId: placeholder, slug: placeholder.replace('_', '-'), displayName: 'Former stylist', verification: 'rejected',
+    userId: placeholder, slug: placeholder.replace('_', '-'), displayName: 'Former stylist', verification: 'rejected', approvedAt: null,
     bio: null, serviceArea: null, instagram: null, licenseJurisdiction: null, licenseNumber: null,
   }).where(eq(schema.producers.id, p.id));
   await tx.delete(schema.availability).where(eq(schema.availability.producerId, p.id));
