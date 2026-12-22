@@ -15,6 +15,8 @@ export interface Storage {
   get(key: string): Promise<{ body: Buffer; contentType: string }>;
   signedUrl(key: string, ttlSeconds?: number): Promise<string>;
   remove(key: string): Promise<void>;
+  // Lets an outside worker (the RunPod try-on worker) upload straight to a chosen key. s3 only.
+  signedPutUrl(key: string, contentType: string, ttlSeconds?: number): Promise<string>;
 }
 
 const extFor = (ct: string) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as Record<string, string>)[ct] ?? 'bin';
@@ -39,6 +41,8 @@ function s3Storage(): Storage {
     },
     signedUrl: (key, ttl = 600) => getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: ttl }),
     async remove(key) { await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })); },
+    signedPutUrl: (key, contentType, ttl = 1800) =>
+      getSignedUrl(client, new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType }), { expiresIn: ttl }),
   };
 }
 
@@ -76,6 +80,9 @@ function localStorage(): Storage {
       return `/api/files?key=${encodeURIComponent(key)}&exp=${exp}&sig=${signLocal(key, exp)}`;
     },
     async remove(key) { await rm(safe(key), { force: true }); },
+    async signedPutUrl() {
+      throw new Error('The RunPod try-on worker needs STORAGE_DRIVER=s3 (R2): it cannot reach local files');
+    },
   };
 }
 

@@ -12,6 +12,22 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Try-on wait and reveal (components/tryon-reveal.tsx) */
+@theme {
+  --animate-tryon-glow: tryon-glow 3.6s ease-in-out infinite;
+  --animate-tryon-reveal: tryon-reveal 1.6s ease-out both;
+
+  @keyframes tryon-glow {
+    0%, 100% { opacity: 0.45; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+  @keyframes tryon-reveal {
+    from { opacity: 0; filter: blur(14px) brightness(1.9); transform: scale(1.06); }
+    45% { opacity: 1; }
+    to { opacity: 1; filter: none; transform: none; }
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

@@ -1,6 +1,7 @@
 'use client';
 import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
+import { shrinkPhotos } from '@/lib/shrink-photo';
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -15,10 +16,15 @@ function Submit({ label, className }: { label: string; className?: string }) {
 }
 
 // A form bound to a server action that returns { error } or { ok }. Resets on success when `resetOnOk`.
+// Photos in the form are shrunk in the browser before they are sent.
 export function ActionForm({ action, children, submitLabel, className, resetOnOk = false, buttonClassName }: {
   action: Action; children?: React.ReactNode; submitLabel: string; className?: string; resetOnOk?: boolean; buttonClassName?: string;
 }) {
-  const [state, formAction] = useActionState(action, undefined);
+  const [state, formAction] = useActionState<ActionState, FormData>(async (prev, fd) => {
+    let ready: FormData;
+    try { ready = await shrinkPhotos(fd); } catch (e) { return { error: e instanceof Error ? e.message : 'Please try a different photo.' }; }
+    return action(prev, ready);
+  }, undefined);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state?.ok && resetOnOk) ref.current?.reset(); }, [state, resetOnOk]);
   return (
