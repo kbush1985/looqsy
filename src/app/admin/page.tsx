@@ -57,7 +57,7 @@ export default async function Admin() {
           <tbody>{steps.map(([k, v, r]) => <tr key={k} className="border-t border-neutral-100"><td className="py-1">{k}</td><td>{v}</td><td className="text-neutral-500">{r}</td></tr>)}</tbody>
         </table>
         <p className="text-sm"><strong>Look-to-Booking Rate:</strong> {f.lbr == null ? '—' : `${Math.round(f.lbr * 100)}%`} of saved try-ons led to a booking request.</p>
-        <p className="text-xs text-neutral-500">Thumbs up on {pct(f.thumbsUp, f.rated)} of rated try-ons · average result rating {f.avgRating ?? '—'}/5 · model spend ${f.costUsd.toFixed(2)} · average generation {f.latencyMs == null ? '—' : `${(f.latencyMs / 1000).toFixed(1)}s`}</p>
+        <p className="text-xs text-neutral-500">Thumbs up on {pct(f.thumbsUp, f.rated)} of rated try-ons · average result rating {f.avgRating ?? '—'}/5 · model spend reported by the provider ${f.costUsd.toFixed(2)} · average generation {f.latencyMs == null ? '—' : `${(f.latencyMs / 1000).toFixed(1)}s`}</p>
       </section>
 
       <section className="space-y-2">
