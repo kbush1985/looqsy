@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { desc } from 'drizzle-orm';
+import { desc, ne } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { storage } from '@/lib/storage';
@@ -9,7 +9,7 @@ import { checkHairRef, prepareHairRef, saveLookText, setHairRefApproved } from '
 // Admin: get each catalogue look ready for the RunPod try-on model (decisions 10-12).
 export default async function AdminLooks() {
   await requireUser(['admin']);
-  const looks = await db.query.looks.findMany({ orderBy: desc(schema.looks.createdAt), limit: 200 });
+  const looks = await db.query.looks.findMany({ where: ne(schema.looks.imageKey, ''), orderBy: desc(schema.looks.createdAt), limit: 200 });
   const urls = await Promise.all(looks.map(async (l) => ({
     photo: await storage.signedUrl(l.imageKey),
     ref: l.hairRefKey && !l.hairRefJobId ? await storage.signedUrl(l.hairRefKey) : null,

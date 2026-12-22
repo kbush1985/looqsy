@@ -8,6 +8,7 @@ import { storage } from '@/lib/storage';
 import { syncStaleTryon } from '@/lib/jobs';
 import { AutoRefresh } from '@/components/auto-refresh';
 import { TryonReveal } from '@/components/tryon-reveal';
+import { StylistLink } from '@/components/stylist-link';
 import { rateTryon, retryTryon, saveToBook } from '../actions';
 
 export default async function TryonPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +26,7 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
   const [selfieUrl, resultUrl, lookUrl] = await Promise.all([
     selfie?.imageKey ? storage.signedUrl(selfie.imageKey) : null,
     t.resultKey ? storage.signedUrl(t.resultKey) : null,
-    look ? storage.signedUrl(look.imageKey) : null,
+    look?.imageKey ? storage.signedUrl(look.imageKey) : null,
   ]);
   // Fallback for a missed RunPod webhook: while the client watches, check the job ourselves.
   if (t.status === 'running' && t.externalJobId) after(() => syncStaleTryon(t.id));
@@ -42,7 +43,7 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
         <figure className="space-y-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {lookUrl && <img src={lookUrl} alt={look?.title} className="aspect-[3/4] w-full rounded-xl object-cover" />}
-          <figcaption className="text-xs text-neutral-500">{producer ? <>Original by <Link className="underline" href={`/s/${producer.slug}`}>{producer.displayName}</Link></> : 'Original'}</figcaption>
+          <figcaption className="text-xs text-neutral-500">{producer ? <>Original by <StylistLink p={producer} className="underline" /></> : 'Original'}</figcaption>
         </figure>
       </div>
 
@@ -57,14 +58,16 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
               </form>
             ))}
           </div>
-          {saved ? (
+          {producer?.verification === 'rejected' && saved ? (
+            <p className="text-center text-sm text-neutral-600">Saved. This stylist is no longer taking requests on LOOQSY.</p>
+          ) : saved ? (
             <Link href={`/request/${saved.id}`} className="block rounded-full bg-violet-600 px-4 py-3 text-center font-medium text-white">Saved · Request this look from {producer?.displayName ?? 'the stylist'}</Link>
           ) : (
             <form action={saveToBook}><input type="hidden" name="id" value={t.id} /><button className="w-full rounded-full bg-violet-600 px-4 py-3 font-medium text-white">Save to LOOQ BOOK</button></form>
           )}
         </div>
       )}
-      {(t.status === 'succeeded' || t.status === 'failed') && (
+      {(t.status === 'succeeded' || t.status === 'failed') && look && !look.hidden && producer?.verification !== 'rejected' && (
         <form action={retryTryon}><input type="hidden" name="id" value={t.id} /><button className="w-full rounded-full border border-neutral-300 px-4 py-2 text-sm">Try again</button></form>
       )}
     </div>

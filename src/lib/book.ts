@@ -15,6 +15,7 @@ export async function bookEntries(userId: string, ids?: string[]) {
   return Promise.all(rows.map(async (r) => ({
     ...r,
     resultUrl: r.tryon.resultKey ? await storage.signedUrl(r.tryon.resultKey) : null,
-    lookUrl: await storage.signedUrl(r.look.imageKey),
+    // Empty once the stylist has deleted their account.
+    lookUrl: r.look.imageKey ? await storage.signedUrl(r.look.imageKey) : undefined,
   })));
 }

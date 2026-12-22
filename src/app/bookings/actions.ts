@@ -128,6 +128,7 @@ export async function submitOutcome(_: ActionState, fd: FormData): Promise<Actio
     }
     const [row] = await db.insert(schema.outcomes).values({ bookingId: b.id, imageKey, rating: d.rating, comment: d.comment || null })
       .onConflictDoNothing().returning();
+    if (!row && imageKey) await storage.remove(imageKey);
     if (!row) return { error: 'You already shared a result for this booking.' };
     if (b.status === 'confirmed') await db.update(schema.bookings).set({ status: 'completed' }).where(eq(schema.bookings.id, b.id));
     await track('outcome_submitted', user.id, { bookingId: b.id, rating: d.rating, hasPhoto: !!imageKey });

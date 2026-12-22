@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { count, desc } from 'drizzle-orm';
+import { count, desc, notLike } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { VerificationBadge } from '@/components/fields';
@@ -10,11 +10,11 @@ import { formatWhen } from '@/lib/time';
 export default async function Admin() {
   await requireUser(['admin']);
   const [[u], [p], [t], [b], producers] = await Promise.all([
-    db.select({ n: count() }).from(schema.users),
-    db.select({ n: count() }).from(schema.producers),
+    db.select({ n: count() }).from(schema.users).where(notLike(schema.users.id, 'deleted\\_%')),
+    db.select({ n: count() }).from(schema.producers).where(notLike(schema.producers.userId, 'deleted\\_%')),
     db.select({ n: count() }).from(schema.tryons),
     db.select({ n: count() }).from(schema.bookings),
-    db.query.producers.findMany({ orderBy: desc(schema.producers.createdAt) }),
+    db.query.producers.findMany({ where: notLike(schema.producers.userId, 'deleted\\_%'), orderBy: desc(schema.producers.createdAt) }),
   ]);
   const f = await funnel();
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '—');

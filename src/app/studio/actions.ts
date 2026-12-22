@@ -142,6 +142,6 @@ export async function deleteLook(fd: FormData) {
   // Looks that clients already tried on are hidden rather than deleted, so their LOOQ BOOK history keeps its reference.
   const used = await db.query.tryons.findFirst({ where: eq(schema.tryons.lookId, id) });
   if (used) await db.update(schema.looks).set({ hidden: true }).where(eq(schema.looks.id, id));
-  else { await db.delete(schema.looks).where(eq(schema.looks.id, id)); await storage.remove(look.imageKey); }
+  else { await db.delete(schema.looks).where(eq(schema.looks.id, id)); await storage.remove(look.imageKey); if (look.hairRefKey) await storage.remove(look.hairRefKey); }
   revalidatePath('/studio');
 }
