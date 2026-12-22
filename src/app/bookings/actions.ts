@@ -9,6 +9,8 @@ import { requireProducerFor } from '@/lib/producers';
 import { openSlots } from '@/lib/booking';
 import { sendEmail } from '@/lib/email';
 import { track } from '@/lib/events';
+import { readImage } from '@/lib/images';
+import { storage } from '@/lib/storage';
 import { formatWhen } from '@/lib/time';
 import { appUrl } from '@/lib/url';
 import type { ActionState } from '@/components/action-form';
@@ -87,6 +89,9 @@ export async function markCompleted(fd: FormData) {
   if (b.status !== 'confirmed' || b.startsAt > new Date()) return;
   await db.update(schema.bookings).set({ status: 'completed' }).where(eq(schema.bookings.id, b.id));
   await track('booking_completed', p.userId, { bookingId: b.id });
+  const client = await db.query.users.findFirst({ where: eq(schema.users.id, b.clientId) });
+  await sendEmail(client?.email, `How did your look with ${p.displayName} turn out?`,
+    `Share a photo of your finished look and a quick rating: ${await appUrl()}/bookings`);
   revalidatePath('/studio');
 }
 
@@ -100,4 +105,37 @@ export async function cancelBooking(fd: FormData) {
   const stylist = p && await db.query.users.findFirst({ where: eq(schema.users.id, p.userId) });
   await sendEmail(stylist?.email, 'A booking was cancelled', `The client cancelled their booking for ${formatWhen(b.startsAt)}.`);
   revalidatePath('/bookings');
+}
+
+const outcomeSchema = z.object({
+  id: z.uuid(),
+  rating: z.coerce.number().int().min(1, 'Pick a rating.').max(5),
+  comment: z.string().trim().max(1000).optional(),
+});
+
+// After the appointment the client shares the real result (manuscript ch. 03 step 7: Outcome).
+export async function submitOutcome(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const user = await requireUser();
+    const d = outcomeSchema.parse(Object.fromEntries([...fd].filter(([k, v]) => k !== 'photo' && v !== '')));
+    const b = await db.query.bookings.findFirst({ where: and(eq(schema.bookings.id, d.id), eq(schema.bookings.clientId, user.id)) });
+    if (!b || !(b.status === 'completed' || (b.status === 'confirmed' && b.startsAt <= new Date()))) return { error: 'You can share a result after your appointment.' };
+    const photo = fd.get('photo');
+    let imageKey: string | null = null;
+    if (photo instanceof File && photo.size > 0) {
+      const img = await readImage(photo);
+      imageKey = await storage.put('outcomes', img.body, img.contentType);
+    }
+    const [row] = await db.insert(schema.outcomes).values({ bookingId: b.id, imageKey, rating: d.rating, comment: d.comment || null })
+      .onConflictDoNothing().returning();
+    if (!row) return { error: 'You already shared a result for this booking.' };
+    if (b.status === 'confirmed') await db.update(schema.bookings).set({ status: 'completed' }).where(eq(schema.bookings.id, b.id));
+    await track('outcome_submitted', user.id, { bookingId: b.id, rating: d.rating, hasPhoto: !!imageKey });
+    revalidatePath('/bookings');
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof z.ZodError) return { error: e.issues[0]?.message ?? 'Please check the form.' };
+    if (e instanceof Error && !('digest' in e)) return { error: e.message };
+    throw e;
+  }
 }
