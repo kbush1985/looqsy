@@ -10,6 +10,7 @@ import { readImage } from '@/lib/images';
 import { storage } from '@/lib/storage';
 import { currentSelfie, visibleLook } from '@/lib/looks';
 import { runQueue } from '@/lib/jobs';
+import { getProvider, isAsync } from '@/lib/engine';
 import { track } from '@/lib/events';
 import type { ActionState } from '@/components/action-form';
 
@@ -19,6 +20,11 @@ async function enqueue(userId: string, selfieId: string, lookId: string) {
   const [{ n }] = await db.select({ n: count() }).from(schema.tryons)
     .where(and(eq(schema.tryons.userId, userId), gt(schema.tryons.createdAt, new Date(Date.now() - 86_400_000))));
   if (n >= DAILY_LIMIT) throw new Error(`You've reached today's limit of ${DAILY_LIMIT} try-ons. Please come back tomorrow.`);
+  if (isAsync(getProvider())) {
+    // The RunPod model needs a checked hair-only reference for the look (admin → Look try-on setup).
+    const look = await db.query.looks.findFirst({ where: eq(schema.looks.id, lookId), columns: { hairRefApprovedAt: true } });
+    if (!look?.hairRefApprovedAt) throw new Error('This look isn’t ready to try on yet. Please try another look.');
+  }
   const [t] = await db.insert(schema.tryons).values({ userId, selfieId, lookId }).returning();
   await track('tryon_requested', userId, { tryonId: t.id, lookId });
   after(() => runQueue(55_000));

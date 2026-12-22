@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { after } from 'next/server';
 import { and, eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { storage } from '@/lib/storage';
+import { syncStaleTryon } from '@/lib/jobs';
 import { AutoRefresh } from '@/components/auto-refresh';
 import { rateTryon, retryTryon, saveToBook } from '../actions';
 
@@ -21,6 +23,8 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
     look ? storage.signedUrl(look.imageKey) : null,
   ]);
   const pending = t.status === 'queued' || t.status === 'running';
+  // Fallback for a missed RunPod webhook: while the client watches, check the job ourselves.
+  if (t.status === 'running' && t.externalJobId) after(() => syncStaleTryon(t.id));
 
   return (
     <div className="space-y-5">
