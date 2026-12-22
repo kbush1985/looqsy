@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ClerkProvider, Show, UserButton } from '@clerk/nextjs';
 import { StudioLink } from '@/components/studio-link';
+import { CONTACT_EMAIL } from '@/lib/legal';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -37,6 +38,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="mx-auto w-full max-w-3xl px-4 py-6">
             <Suspense fallback={<p className="text-neutral-400">Loading…</p>}>{children}</Suspense>
           </main>
+          <footer className="mx-auto flex w-full max-w-3xl flex-wrap gap-x-4 gap-y-1 border-t border-neutral-100 px-4 py-6 text-xs text-neutral-500">
+            <Link href="/privacy" className="underline">Privacy Policy</Link>
+            <Link href="/terms" className="underline">Terms of Service</Link>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a>
+          </footer>
         </body>
       </html>
     </ClerkProvider>

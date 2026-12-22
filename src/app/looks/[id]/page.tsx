@@ -24,6 +24,7 @@ function SelfieUpload({ lookId, again }: { lookId: string; again?: boolean }) {
         <input type="checkbox" name="consent" className="mt-0.5" />
         <span>I agree that LOOQSY processes this photo of me with an AI model to preview hairstyles. My photo is private. Only I can see my results, unless I attach one to a booking request, which shares it with that stylist. I can delete my photo and results at any time from my LOOQ BOOK.</span>
       </label>
+      <p className="text-xs text-neutral-500">More about how we handle photos: <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>
     </ActionForm>
   );
 }
