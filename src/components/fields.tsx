@@ -10,11 +10,6 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
-// Shown to the stylist and admins on a page clients can't open yet.
-export function PreviewNotice() {
-  return <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Preview: only the stylist and LOOQSY can see this. It isn&apos;t public until LOOQSY approves the page.</p>;
-}
-
 export function VerificationBadge({ state }: { state: 'self_reported' | 'verified' | 'rejected' }) {
   if (state === 'verified') return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Verified by LOOQSY</span>;
   if (state === 'self_reported') return <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600">Credentials self-reported</span>;

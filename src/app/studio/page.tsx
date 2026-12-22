@@ -3,13 +3,12 @@ import QRCode from 'qrcode';
 import { asc, eq, and } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
-import { getProducerForUser, isPublic } from '@/lib/producers';
+import { getProducerForUser } from '@/lib/producers';
 import { storage } from '@/lib/storage';
 import { appUrl } from '@/lib/url';
 import { LOOK_ATTRIBUTES, WEEKDAYS, minutesToLabel, money } from '@/lib/format';
 import { ActionForm } from '@/components/action-form';
 import { Field, VerificationBadge, inputCls } from '@/components/fields';
-import { ContactLink } from '@/components/legal';
 import { StudioBookings } from './bookings';
 import { saveProfile, addService, toggleService, addAvailability, removeAvailability, addLook, deleteLook } from './actions';
 
@@ -42,7 +41,7 @@ export default async function Studio() {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">Set up your stylist profile</h1>
-        <p className="text-neutral-600">This is what clients see when they find your looks. Your page stays hidden until LOOQSY has checked and approved it.</p>
+        <p className="text-neutral-600">This is what clients see when they find your looks.</p>
         <ProfileForm />
       </div>
     );
@@ -57,8 +56,6 @@ export default async function Studio() {
   const shareUrl = `${await appUrl()}/s/${p.slug}`;
   const qr = await QRCode.toString(`${shareUrl}?ref=qr`, { type: 'svg', margin: 1, width: 160 });
 
-  const live = isPublic(p);
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -66,24 +63,9 @@ export default async function Studio() {
         <VerificationBadge state={p.verification} />
       </div>
 
-      {!live && (
-        <div className="space-y-1 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
-          {p.verification === 'rejected' ? (
-            <p>Your page isn&apos;t public. Questions? Email <ContactLink />.</p>
-          ) : (
-            <>
-              <p className="font-semibold">Your page is waiting for approval</p>
-              <p>Only you and LOOQSY can see it for now. Add your looks, services and hours so we can check it. We&apos;ll email you when it&apos;s live.</p>
-            </>
-          )}
-        </div>
-      )}
-
       <StudioBookings producerId={p.id} />
 
       <Section title="Share your portfolio">
-        {live ? (
-        <>
         <p className="text-sm text-neutral-600">Send this link or show the QR code to your clients. They can try your looks on their own photo and request a booking.</p>
         <div className="flex flex-wrap items-center gap-4">
           <div className="h-40 w-40" dangerouslySetInnerHTML={{ __html: qr }} />
@@ -92,10 +74,6 @@ export default async function Studio() {
             <Link href={`/s/${p.slug}`} className="text-violet-700 underline">View your public page</Link>
           </div>
         </div>
-        </>
-        ) : (
-          <p className="text-sm text-neutral-600">Your link and QR code appear here once your page is approved. <Link href={`/s/${p.slug}`} className="text-violet-700 underline">Preview your page</Link></p>
-        )}
       </Section>
 
       <Section title={`Portfolio looks (${looks.length})`}>
