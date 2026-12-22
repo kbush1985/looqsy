@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  ['Make your page', 'Sign up with Google or your email and choose “I’m a stylist”. Add your name, where you work and your Instagram.'],
+  ['Make your page', 'Sign up and choose “I’m a stylist”. If you opened this page inside Instagram, use your email, because Google sign-in doesn’t work there. Add your name, where you work and your Instagram.'],
   ['Add your looks', 'Upload clear photos of finished styles you did yourself, with the OK of the person pictured. Add your services, prices and hours.'],
   ['We get them ready', 'We prepare each photo for try-on and check it by hand, so a look may not be ready to try right away.'],
   ['Share your link', 'You get a link and a QR code for your clients. They try on your looks and send you a request, and you confirm or decline it.'],
