@@ -17,8 +17,8 @@ function SelfieUpload({ lookId, again }: { lookId: string; again?: boolean }) {
       <input type="hidden" name="lookId" value={lookId} />
       <label className="block text-sm font-medium">
         {again ? 'Or use a new photo' : 'Your photo'}
-        <span className="block text-xs font-normal text-neutral-500">Face the camera, hair visible, good light. JPEG, PNG or WebP.</span>
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="user" required className="mt-2 block text-sm" />
+        <span className="block text-xs font-normal text-neutral-500">Take a new selfie or choose one from your photos. Face the camera, hair visible, good light.</span>
+        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required className="mt-2 block text-sm" />
       </label>
       <label className="flex items-start gap-2 text-xs text-neutral-600">
         <input type="checkbox" name="consent" className="mt-0.5" />
