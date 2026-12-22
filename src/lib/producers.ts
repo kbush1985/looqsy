@@ -1,7 +1,18 @@
 import 'server-only';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, isNotNull, ne } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { slugify } from '@/lib/format';
+
+type Producer = typeof schema.producers.$inferSelect;
+
+// Clients can see a stylist only once an admin has approved the page and hasn't rejected it since.
+// Same rule twice: one for loaded rows, one for queries.
+export const isPublic = (p: Pick<Producer, 'approvedAt' | 'verification'>) => p.approvedAt != null && p.verification !== 'rejected';
+export const publicProducer = and(isNotNull(schema.producers.approvedAt), ne(schema.producers.verification, 'rejected'));
+
+// The stylist and admins can open a page that isn't public yet, to check it.
+export const canPreview = (p: Pick<Producer, 'userId'>, user: { id: string; role: string | null } | null) =>
+  !!user && (user.id === p.userId || user.role === 'admin');
 
 export async function getProducerForUser(userId: string) {
   return db.query.producers.findFirst({ where: eq(schema.producers.userId, userId) });

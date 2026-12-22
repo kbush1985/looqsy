@@ -5,6 +5,7 @@ import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { bookEntries } from '@/lib/book';
 import { openSlots } from '@/lib/booking';
+import { isPublic } from '@/lib/producers';
 import { money } from '@/lib/format';
 import { nextDays, TZ } from '@/lib/time';
 import { ActionForm } from '@/components/action-form';
@@ -18,7 +19,7 @@ export default async function RequestBooking({ params, searchParams }: {
   const { entryId } = await params;
   if (!/^[0-9a-f-]{36}$/.test(entryId)) notFound();
   const [e] = await bookEntries(user.id, [entryId]);
-  if (!e || e.producer.verification === 'rejected') notFound();
+  if (!e || !isPublic(e.producer)) notFound();
   const services = await db.query.services.findMany({
     where: and(eq(schema.services.producerId, e.producer.id), eq(schema.services.active, true)), orderBy: asc(schema.services.name),
   });
