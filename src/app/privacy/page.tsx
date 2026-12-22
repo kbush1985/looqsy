@@ -20,7 +20,7 @@ export default function Privacy() {
           <ul className="ml-5 list-disc space-y-1">
             <li>Your selfie is used to make the hairstyle previews you ask for.</li>
             <li>Your photo and previews are not public. A stylist sees a preview only if you attach it to a booking request.</li>
-            <li>You can delete your selfie and previews from your LOOQ BOOK.</li>
+            <li>You can delete all your photos, or your whole account, in the app at any time.</li>
             <li>We don’t sell your personal information, show ads, or use your photos to train AI models.</li>
           </ul>
         </div>
@@ -29,7 +29,7 @@ export default function Privacy() {
       <LegalSection title="Your photos and try-ons">
         <p>We ask for your agreement before you upload a selfie. This is what happens to it:</p>
         <ul>
-          <li><strong>Upload.</strong> Large photos are made smaller on your device first. Smaller photos are stored as you send them, so they can include details your camera saved in the file, such as when or where the photo was taken.</li>
+          <li><strong>Upload.</strong> Large photos are made smaller on your device first. Before we store any photo you upload, we remove the hidden details your camera saved in the file, such as where and when it was taken.</li>
           <li><strong>Storage.</strong> Your selfie and previews are kept in private storage. The app shows them through links that expire.</li>
           <li><strong>Making the preview.</strong> Your selfie is sent through a temporary link to an AI model that we run on servers rented from RunPod. The model creates a new picture of you with the stylist’s look. Our software there is built not to keep your selfie or the preview once the job is done.</li>
           <li><strong>Replacing your selfie.</strong> We keep one selfie at a time. When you upload a new one, the old one is deleted from our storage. Previews already made from it stay until you delete them.</li>
@@ -55,7 +55,7 @@ export default function Privacy() {
 
       <LegalSection title="Signing in with Google">
         <p>If you choose Google sign-in, Google shares your name, email address and profile picture with us through Clerk, our sign-in provider. We use them to create your account, sign you in and contact you about your bookings. We don’t get your Google password, and we don’t ask for access to your Gmail, Drive, calendar or contacts.</p>
-        <p>We don’t sell Google user data, use it for advertising, or use it to develop, improve or train AI models. It is shared only as described under “Who sees your information”, kept as described under “How long we keep things”, and deleted when you ask us to delete your account. Our use of information received from Google follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" className="text-violet-700 underline">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+        <p>We don’t sell Google user data, use it for advertising, or use it to develop, improve or train AI models. It is shared only as described under “Who sees your information”, kept as described under “How long we keep things”, and deleted when you delete your account or ask us to. Our use of information received from Google follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" className="text-violet-700 underline">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
       </LegalSection>
 
       <LegalSection title="How we use information">
@@ -82,16 +82,16 @@ export default function Privacy() {
 
       <LegalSection title="Deleting your photos and account">
         <ul>
-          <li><strong>Your selfie and previews.</strong> Open your LOOQ BOOK and choose “Delete my photo and all try-on images”. This deletes the image files from our storage and empties your LOOQ BOOK. A stylist you sent a preview to will no longer see it in LOOQSY. If a try-on is still being made at that moment, wait for it to finish and then delete.</li>
+          <li><strong>All your photos.</strong> Open your LOOQ BOOK or <Link href="/account" className="text-violet-700 underline">your account</Link> and choose “Delete all my photos”. This deletes your selfie, your previews and any photos you added after an appointment from our storage, stops any try-on still being made, and empties your LOOQ BOOK. A stylist you sent a preview to will no longer see it in LOOQSY.</li>
           <li><strong>One saved look.</strong> “Remove” takes a look out of your LOOQ BOOK, but doesn’t delete the preview image.</li>
-          <li><strong>Photos you added after an appointment.</strong> The delete button doesn’t cover these yet. Email us and we will delete them.</li>
           <li><strong>Stylist portfolio photos.</strong> Removing a look takes it off your page. If a client has already tried it on, we keep the photo so their history still works. Email us if you need it deleted completely.</li>
-          <li><strong>Your account.</strong> Email <ContactLink /> from the address on your account and ask us to delete it. We may need to keep some records where the law requires it.</li>
+          <li><strong>Your account.</strong> Open <Link href="/account" className="text-violet-700 underline">your account</Link> and choose “Delete my account”. This deletes your sign-in, your details, all your photos, your LOOQ BOOK, and your bookings with their notes, ratings and comments. Upcoming bookings are cancelled and we email the stylist. You can also email <ContactLink /> from the address on your account and ask us to do it. We may need to keep some records where the law requires it.</li>
+          <li><strong>A stylist’s account.</strong> This also deletes your page, license details, hours and portfolio photos. Upcoming bookings are cancelled and we email those clients. Previews that clients already made are pictures of them, so they keep those, along with the name of the look and of any service they booked, but not your name or photos.</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="How long we keep things">
-        <p>We don’t delete information automatically after a set time. We keep your selfie until you replace or delete it, and your previews, bookings and account details until you delete them or ask us to. After you delete your images, we keep a record that a try-on took place, without the pictures.</p>
+        <p>We don’t delete information automatically after a set time. We keep your selfie until you replace or delete it, and your previews, bookings and account details until you delete them or ask us to. After you delete your photos, we keep a record that a try-on took place, without the pictures. After you delete your account, we keep only activity counts that are no longer linked to you. Emails we already sent about a booking can’t be taken back.</p>
       </LegalSection>
 
       <LegalSection title="Cookies">

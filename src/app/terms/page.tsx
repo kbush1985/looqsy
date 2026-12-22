@@ -67,7 +67,7 @@ export default function Terms() {
       </LegalSection>
 
       <LegalSection title="Ending your use">
-        <p>You can stop using LOOQSY at any time. To delete your account, email <ContactLink />. The Privacy Policy explains how to delete your photos.</p>
+        <p>You can stop using LOOQSY at any time. You can delete your photos or your account from <Link href="/account" className="text-violet-700 underline">your account</Link>, or email <ContactLink />. The Privacy Policy explains what is deleted.</p>
       </LegalSection>
 
       <LegalSection title="Disclaimers and responsibility">

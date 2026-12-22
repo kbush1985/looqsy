@@ -6,6 +6,7 @@ import { formatWhen } from '@/lib/time';
 import { cancelBooking, submitOutcome } from './actions';
 import { ActionForm } from '@/components/action-form';
 import { inputCls } from '@/components/fields';
+import { StylistLink } from '@/components/stylist-link';
 
 const STATUS: Record<string, string> = {
   requested: 'Waiting for the stylist', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', completed: 'Completed',
@@ -31,7 +32,7 @@ export default async function MyBookings({ searchParams }: { searchParams: Promi
             <li key={b.id} className="space-y-2 py-3 text-sm">
               <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="font-medium">{s.name} with <Link href={`/s/${p.slug}`} className="underline">{p.displayName}</Link></div>
+                <div className="font-medium">{s.name} with <StylistLink p={p} className="underline" /></div>
                 <div className="text-neutral-600">{formatWhen(b.startsAt)} · {STATUS[b.status]}</div>
               </div>
               {(b.status === 'requested' || b.status === 'confirmed') && b.startsAt > new Date() && (

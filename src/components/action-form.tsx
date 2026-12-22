@@ -6,19 +6,19 @@ import { shrinkPhotos } from '@/lib/shrink-photo';
 export type ActionState = { error?: string; ok?: boolean } | undefined;
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
-function Submit({ label, className }: { label: string; className?: string }) {
+function Submit({ label, pendingLabel = 'Saving…', className }: { label: string; pendingLabel?: string; className?: string }) {
   const { pending } = useFormStatus();
   return (
     <button disabled={pending} className={className ?? 'rounded-full bg-violet-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50'}>
-      {pending ? 'Saving…' : label}
+      {pending ? pendingLabel : label}
     </button>
   );
 }
 
 // A form bound to a server action that returns { error } or { ok }. Resets on success when `resetOnOk`.
 // Photos in the form are shrunk in the browser before they are sent.
-export function ActionForm({ action, children, submitLabel, className, resetOnOk = false, buttonClassName }: {
-  action: Action; children?: React.ReactNode; submitLabel: string; className?: string; resetOnOk?: boolean; buttonClassName?: string;
+export function ActionForm({ action, children, submitLabel, pendingLabel, className, resetOnOk = false, buttonClassName }: {
+  action: Action; children?: React.ReactNode; submitLabel: string; pendingLabel?: string; className?: string; resetOnOk?: boolean; buttonClassName?: string;
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(async (prev, fd) => {
     let ready: FormData;
@@ -31,7 +31,7 @@ export function ActionForm({ action, children, submitLabel, className, resetOnOk
     <form ref={ref} action={formAction} className={className ?? 'space-y-3'}>
       {children}
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <Submit label={submitLabel} className={buttonClassName} />
+      <Submit label={submitLabel} pendingLabel={pendingLabel} className={buttonClassName} />
     </form>
   );
 }

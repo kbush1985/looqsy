@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
 import { bookEntries } from '@/lib/book';
+import { StylistLink } from '@/components/stylist-link';
 
 export default async function Compare({ searchParams }: { searchParams: Promise<{ id?: string | string[] }> }) {
   const user = await requireUser();
@@ -19,7 +20,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={e.resultUrl ?? e.lookUrl} alt={e.look.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
               <div className="text-sm font-medium">{e.look.title}</div>
-              <Link href={`/s/${e.producer.slug}`} className="text-xs underline">{e.producer.displayName}</Link>
+              <StylistLink p={e.producer} className="text-xs underline" />
             </li>
           ))}
         </ul>

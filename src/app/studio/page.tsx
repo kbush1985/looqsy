@@ -184,6 +184,7 @@ export default async function Studio() {
 
       <Section title="Profile">
         <ProfileForm p={p} />
+        <Link href="/account" className="text-sm text-violet-700 underline">Your account</Link>
       </Section>
     </div>
   );

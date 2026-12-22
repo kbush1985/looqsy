@@ -36,4 +36,5 @@ export interface AsyncTryOnProvider {
   async: true;
   submit(input: TryOnJobInput): Promise<string>; // returns the provider's job id
   check(jobId: string): Promise<TryOnJobState>;
+  cancel(jobId: string): Promise<void>;
 }

@@ -8,6 +8,28 @@ import { track } from '@/lib/events';
 
 const MAX_ATTEMPTS = 2;
 
+// Where a queue-based provider uploads each attempt.
+const attemptKey = (id: string, attempt: number) => `results/${id}-${attempt}.png`;
+
+// Every file a try-on may have left in storage, including attempts that were retried.
+export function tryonResultKeys(t: { id: string; attempts: number; resultKey: string | null }) {
+  return [t.resultKey, ...Array.from({ length: t.attempts }, (_, i) => attemptKey(t.id, i + 1))];
+}
+
+// Best effort: if the provider can't stop the job, its result is thrown away when it arrives.
+export async function cancelJob(jobId: string) {
+  const provider = getProvider();
+  if (!isAsync(provider)) return;
+  try { await provider.cancel(jobId); } catch (e) { console.error('cancel failed', jobId, e); }
+}
+
+// A result can arrive after the person deleted their photos or account. Nothing may be kept then.
+async function discardLateResult(id: string) {
+  const t = await db.query.tryons.findFirst({ where: eq(schema.tryons.id, id) });
+  if (t && (t.resultKey || t.status !== 'failed')) return;
+  await Promise.all(tryonResultKeys(t ?? { id, attempts: MAX_ATTEMPTS, resultKey: null }).map((k) => k && storage.remove(k)));
+}
+
 // Claims one queued try-on with SKIP LOCKED so several workers can run safely.
 async function claim() {
   const rows = await db.execute<{ id: string }>(sql`
@@ -27,6 +49,8 @@ async function processOne(id: string) {
   const look = await db.query.looks.findFirst({ where: eq(schema.looks.id, t.lookId) });
   const provider = getProvider();
   const started = Date.now();
+  // Only while still running: the person may have deleted their photos or account in the meantime.
+  const mine = and(eq(schema.tryons.id, id), eq(schema.tryons.status, 'running'));
   try {
     if (!selfie?.imageKey || selfie.deletedAt) throw new Error('Selfie no longer available');
     if (!look || look.hidden) throw new Error('Look no longer available');
@@ -36,7 +60,7 @@ async function processOne(id: string) {
         throw new Error('Look not ready for try-on');
       }
       const ttl = 1800; // covers a cold start plus queueing
-      const resultKey = `results/${id}-${t.attempts}.png`;
+      const resultKey = attemptKey(id, t.attempts);
       const [selfieUrl, hairRefUrl, uploadUrl] = await Promise.all([
         storage.signedUrl(selfie.imageKey, ttl),
         storage.signedUrl(look.hairRefKey, ttl),
@@ -47,7 +71,8 @@ async function processOne(id: string) {
         description: look.tryonDescription, extra: look.tryonExtra, touchup: look.tryonTouchup,
         webhookUrl: callbackUrl(id),
       });
-      await db.update(schema.tryons).set({ externalJobId: jobId, provider: provider.name, error: null }).where(eq(schema.tryons.id, id));
+      const kept = await db.update(schema.tryons).set({ externalJobId: jobId, provider: provider.name, error: null }).where(mine).returning({ id: schema.tryons.id });
+      if (!kept.length) await cancelJob(jobId);
       return;
     }
     const [s, l] = await Promise.all([storage.get(selfie.imageKey), storage.get(look.imageKey)]);
@@ -56,9 +81,10 @@ async function processOne(id: string) {
       look: { url: await storage.signedUrl(look.imageKey), bytes: l.body, contentType: l.contentType, attributes: look.attributes },
     });
     const resultKey = await storage.put('results', out.image, out.contentType);
-    await db.update(schema.tryons).set({
+    const kept = await db.update(schema.tryons).set({
       status: 'succeeded', resultKey, provider: provider.name, model: out.model, error: null, finishedAt: new Date(),
-    }).where(eq(schema.tryons.id, id));
+    }).where(mine).returning({ id: schema.tryons.id });
+    if (!kept.length) { await storage.remove(resultKey); return; }
     await db.insert(schema.generationLedger).values({
       tryonId: id, provider: provider.name, model: out.model, succeeded: true, costMicros: out.costMicros ?? null, latencyMs: Date.now() - started,
     });
@@ -66,9 +92,10 @@ async function processOne(id: string) {
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     const retry = t.attempts < MAX_ATTEMPTS && !/no longer available|not ready/.test(msg);
-    await db.update(schema.tryons).set({
+    const kept = await db.update(schema.tryons).set({
       status: retry ? 'queued' : 'failed', error: msg, provider: provider.name, finishedAt: retry ? null : new Date(),
-    }).where(eq(schema.tryons.id, id));
+    }).where(mine).returning({ id: schema.tryons.id });
+    if (!kept.length) return;
     await db.insert(schema.generationLedger).values({
       tryonId: id, provider: provider.name, model: process.env.REPLICATE_MODEL ?? provider.name, succeeded: false, latencyMs: Date.now() - started,
     });
@@ -92,7 +119,8 @@ export function verifyCallback(id: string, sig: string) {
 // and concurrently (webhook, page fallback, queue run): only the first finisher writes.
 export async function syncTryon(id: string) {
   const t = await db.query.tryons.findFirst({ where: eq(schema.tryons.id, id) });
-  if (!t || t.status !== 'running' || !t.externalJobId) return t?.status ?? null;
+  if (!t || t.status === 'failed') { await discardLateResult(id); return t?.status ?? null; }
+  if (t.status !== 'running' || !t.externalJobId) return t.status;
   const provider = getProvider();
   if (!isAsync(provider)) return t.status;
   let s: Awaited<ReturnType<AsyncTryOnProvider['check']>>;
@@ -109,9 +137,9 @@ export async function syncTryon(id: string) {
   const mine = and(eq(schema.tryons.id, id), eq(schema.tryons.status, 'running'), eq(schema.tryons.externalJobId, t.externalJobId));
   if (s.state === 'succeeded') {
     const done = await db.update(schema.tryons).set({
-      status: 'succeeded', resultKey: `results/${id}-${t.attempts}.png`, model: s.model, error: null, finishedAt: new Date(),
+      status: 'succeeded', resultKey: attemptKey(id, t.attempts), model: s.model, error: null, finishedAt: new Date(),
     }).where(mine).returning({ id: schema.tryons.id });
-    if (!done.length) return 'succeeded';
+    if (!done.length) { await discardLateResult(id); return 'succeeded'; }
     await db.insert(schema.generationLedger).values({
       tryonId: id, provider: provider.name, model: s.model, succeeded: true, costMicros: s.costMicros ?? null, latencyMs,
     });

@@ -39,6 +39,7 @@ export async function prepareHairRef(fd: FormData) {
     mode: fd.get('mode') === 'tight' ? 'tight' : 'scored',
   });
   await db.update(schema.looks).set({ hairRefKey: key, hairRefJobId: job.id, hairRefApprovedAt: null }).where(eq(schema.looks.id, lookId));
+  if (look.hairRefKey) await storage.remove(look.hairRefKey); // the remade reference replaces it
   await settle(lookId, job);
   done();
 }
