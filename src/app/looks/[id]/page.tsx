@@ -12,6 +12,7 @@ import { PreviewNotice, VerificationBadge } from '@/components/fields';
 import { TrackView } from '@/components/track-view';
 import { tryWithCurrentSelfie, uploadSelfieAndTry } from '@/app/tryons/actions';
 
+// Interim consent wording, pending the lawyer's review. Keep it in step with "Who sees your information" in src/app/privacy/page.tsx.
 function SelfieUpload({ lookId, again }: { lookId: string; again?: boolean }) {
   return (
     <ActionForm action={uploadSelfieAndTry} submitLabel={again ? 'Use this new photo' : 'Upload and try it on'} buttonClassName="w-full rounded-full bg-violet-600 px-4 py-3 font-medium text-white disabled:opacity-50">
@@ -23,7 +24,7 @@ function SelfieUpload({ lookId, again }: { lookId: string; again?: boolean }) {
       </label>
       <label className="flex items-start gap-2 text-xs text-neutral-600">
         <input type="checkbox" name="consent" className="mt-0.5" />
-        <span>I agree that LOOQSY processes this photo of me with an AI model to preview hairstyles. My photo is private. Only I can see my results, unless I attach one to a booking request, which shares it with that stylist. I can delete my photo and results at any time from my LOOQ BOOK.</span>
+        <span>I agree that LOOQSY uses an AI model on this photo of me to preview hairstyles. My photo and results are not public. A stylist sees a result only if I attach it to a booking request. The small team that runs LOOQSY can reach my photo and results when needed to run the service, give support or look into a problem. Companies that run parts of the service for LOOQSY, such as photo storage and AI servers, handle them too. I can delete my photo and results at any time from my LOOQ BOOK.</span>
       </label>
       <p className="text-xs text-neutral-500">More about how we handle photos: <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>
     </ActionForm>
