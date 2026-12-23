@@ -11,7 +11,6 @@ import { ActionForm } from '@/components/action-form';
 import { Field, VerificationBadge, inputCls } from '@/components/fields';
 import { LookServiceSelect } from '@/components/look-service-select';
 import { ContactLink } from '@/components/legal';
-import { StudioBookings } from './bookings';
 import { saveProfile, addService, toggleService, addAvailability, removeAvailability, addLook, deleteLook, saveLookService, saveServiceLooks } from './actions';
 
 type Producer = typeof schema.producers.$inferSelect;
@@ -49,10 +48,11 @@ export default async function Studio() {
     );
   }
 
-  const [services, windows, looks] = await Promise.all([
+  const [services, windows, looks, waiting] = await Promise.all([
     db.query.services.findMany({ where: eq(schema.services.producerId, p.id), orderBy: asc(schema.services.name) }),
     db.query.availability.findMany({ where: eq(schema.availability.producerId, p.id), orderBy: [asc(schema.availability.weekday), asc(schema.availability.startMinute)] }),
     db.query.looks.findMany({ where: and(eq(schema.looks.producerId, p.id), eq(schema.looks.hidden, false)), orderBy: asc(schema.looks.createdAt) }),
+    db.$count(schema.bookings, and(eq(schema.bookings.producerId, p.id), eq(schema.bookings.status, 'requested'))),
   ]);
   const lookUrls = await Promise.all(looks.map((l) => storage.signedUrl(l.imageKey)));
   const shareUrl = `${await appUrl()}/s/${p.slug}`;
@@ -82,7 +82,11 @@ export default async function Studio() {
         </div>
       )}
 
-      <StudioBookings producerId={p.id} />
+      {/* Emails sent before requests moved to the Bookings page link to /studio#bookings. */}
+      <Link id="bookings" href="/bookings" className="flex items-center justify-between gap-2 rounded-2xl border border-neutral-200 p-4">
+        <span className="font-semibold">{waiting === 0 ? 'Client bookings' : waiting === 1 ? '1 client request waiting' : `${waiting} client requests waiting`}</span>
+        <span className="text-sm text-violet-700 underline">Open Bookings</span>
+      </Link>
 
       <Section title="Share your portfolio">
         {live ? (
