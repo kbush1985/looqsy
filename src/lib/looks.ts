@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ne, sql } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { canPreview, isPublic, publicProducer } from '@/lib/producers';
 
@@ -34,6 +34,14 @@ export async function lookForViewer(id: string, user: { id: string; role: string
   if (!row) return null;
   const live = isPublic(row.producer);
   return live || canPreview(row.producer, user) ? { ...row, live } : null;
+}
+
+// Other looks the stylist does with the same service. A service has one stylist, so page visibility is the caller's.
+export async function otherLooksForService(serviceId: string, exceptLookId: string) {
+  return db.query.looks.findMany({
+    where: and(eq(schema.looks.serviceId, serviceId), eq(schema.looks.hidden, false), ne(schema.looks.id, exceptLookId)),
+    orderBy: asc(schema.looks.createdAt), limit: 12,
+  });
 }
 
 export async function currentSelfie(userId: string) {

@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { getAppUser } from '@/lib/auth';
-import { currentSelfie, lookForViewer } from '@/lib/looks';
+import { currentSelfie, lookForViewer, otherLooksForService } from '@/lib/looks';
 import { storage } from '@/lib/storage';
 import { money } from '@/lib/format';
 import { ActionForm } from '@/components/action-form';
+import { LookStrip } from '@/components/look-strip';
 import { PreviewNotice, VerificationBadge } from '@/components/fields';
 import { TrackView } from '@/components/track-view';
 import { tryWithCurrentSelfie, uploadSelfieAndTry } from '@/app/tryons/actions';
@@ -40,6 +41,8 @@ export default async function LookPage({ params }: { params: Promise<{ id: strin
     storage.signedUrl(look.imageKey),
     look.serviceId ? db.query.services.findFirst({ where: eq(schema.services.id, look.serviceId) }) : null,
   ]);
+  const others = service?.active ? await otherLooksForService(service.id, look.id) : [];
+  const otherUrls = await Promise.all(others.map((l) => storage.signedUrl(l.imageKey)));
   const selfie = user ? await currentSelfie(user.id) : null;
   const attrs = Object.values(look.attributes).filter(Boolean) as string[];
 
@@ -72,6 +75,13 @@ export default async function LookPage({ params }: { params: Promise<{ id: strin
           <SelfieUpload lookId={look.id} />
         )}
       </section>}
+
+      {others.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-semibold">More {service!.name} looks</h2>
+          <LookStrip looks={others.map((l, i) => ({ id: l.id, title: l.title, url: otherUrls[i] }))} />
+        </section>
+      )}
     </div>
   );
 }

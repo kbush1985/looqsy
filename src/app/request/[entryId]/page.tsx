@@ -23,8 +23,9 @@ export default async function RequestBooking({ params, searchParams }: {
   const services = await db.query.services.findMany({
     where: and(eq(schema.services.producerId, e.producer.id), eq(schema.services.active, true)), orderBy: asc(schema.services.name),
   });
+  const lookService = services.find((s) => s.id === e.look.serviceId);
   const sp = await searchParams;
-  const service = services.find((s) => s.id === sp.service) ?? services.find((s) => s.id === e.look.serviceId) ?? services[0];
+  const service = services.find((s) => s.id === sp.service) ?? lookService ?? services[0];
   const days = nextDays(30);
   const date = days.includes(sp.date ?? '') ? sp.date! : days[1] ?? days[0];
   const slots = service ? await openSlots(e.producer.id, service.durationMinutes, date) : [];
@@ -55,6 +56,7 @@ export default async function RequestBooking({ params, searchParams }: {
             </label>
             <button className="rounded-full border border-neutral-300 px-3 py-2 text-sm">Update</button>
           </form>
+          {lookService && <p className="text-xs text-neutral-500">{e.producer.displayName} does this look as {lookService.name}.</p>}
 
           <div className="space-y-2">
             <p className="text-sm font-medium">Day</p>

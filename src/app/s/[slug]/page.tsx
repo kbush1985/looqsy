@@ -7,6 +7,7 @@ import { canPreview, isPublic } from '@/lib/producers';
 import { storage } from '@/lib/storage';
 import { TrackView } from '@/components/track-view';
 import { money } from '@/lib/format';
+import { LookStrip } from '@/components/look-strip';
 import { PreviewNotice, VerificationBadge } from '@/components/fields';
 
 // Public stylist portfolio. This is the share link and QR target (Producer Evangelism, manuscript ch. 30).
@@ -24,6 +25,8 @@ export default async function StylistPage({ params, searchParams }: {
     db.query.services.findMany({ where: and(eq(schema.services.producerId, p.id), eq(schema.services.active, true)), orderBy: asc(schema.services.name) }),
   ]);
   const urls = await Promise.all(looks.map((l) => storage.signedUrl(l.imageKey)));
+
+  const service = new Map<string | null, (typeof services)[number]>(services.map((s) => [s.id, s]));
 
   return (
     <div className="space-y-6">
@@ -48,6 +51,7 @@ export default async function StylistPage({ params, searchParams }: {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={urls[i]} alt={l.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
                   <span className="block truncate text-sm">{l.title}</span>
+                  {service.has(l.serviceId) && <span className="block truncate text-xs text-neutral-500">{service.get(l.serviceId)!.name} · {money(service.get(l.serviceId)!.priceCents)}</span>}
                 </Link>
               </li>
             ))}
@@ -59,7 +63,12 @@ export default async function StylistPage({ params, searchParams }: {
         <section className="space-y-2">
           <h2 className="font-semibold">Services</h2>
           <ul className="divide-y divide-neutral-100 text-sm">
-            {services.map((s) => <li key={s.id} className="flex justify-between py-2"><span>{s.name}</span><span className="text-neutral-600">{money(s.priceCents)} · {s.durationMinutes} min</span></li>)}
+            {services.map((s) => (
+              <li key={s.id} className="space-y-2 py-2">
+                <div className="flex justify-between"><span>{s.name}</span><span className="text-neutral-600">{money(s.priceCents)} · {s.durationMinutes} min</span></div>
+                <LookStrip looks={looks.flatMap((l, i) => l.serviceId === s.id ? [{ id: l.id, title: l.title, url: urls[i] }] : [])} />
+              </li>
+            ))}
           </ul>
         </section>
       )}
