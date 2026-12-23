@@ -83,6 +83,7 @@ export const selfies = pgTable('selfies', {
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   imageKey: text('image_key'),
   consentAt: timestamp('consent_at', { withTimezone: true }).notNull(),
+  consentText: text('consent_text'), // the exact wording agreed to; null for selfies uploaded before this was saved
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
