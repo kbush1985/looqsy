@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { getProducerForUser } from '@/lib/producers';
 import { deleteMyImages } from '@/app/book/actions';
+import { NameForm } from '@/components/name-form';
 import { DeleteAccountForm } from './delete-form';
 
 export default async function Account() {
@@ -13,6 +14,10 @@ export default async function Account() {
         <h1 className="text-2xl font-bold">Your account</h1>
         {user.email && <p className="text-sm text-neutral-600">{user.email}</p>}
       </div>
+      <section className="space-y-3 rounded-2xl border border-neutral-200 p-4 text-sm">
+        <h2 className="font-semibold">Your name</h2>
+        <NameForm name={user.name} />
+      </section>
       <section className="space-y-3 rounded-2xl border border-neutral-200 p-4 text-sm">
         <h2 className="font-semibold">Delete my photos</h2>
         <p className="text-neutral-600">Deletes your selfie, your try-on images and any result photos you shared after an appointment, and empties your LOOQ BOOK. Your account and bookings stay. It can’t be undone.</p>

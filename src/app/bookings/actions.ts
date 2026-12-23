@@ -10,6 +10,7 @@ import { openSlots } from '@/lib/booking';
 import { sendEmail } from '@/lib/email';
 import { track } from '@/lib/events';
 import { readImage } from '@/lib/images';
+import { personName } from '@/lib/name';
 import { storage } from '@/lib/storage';
 import { formatWhen } from '@/lib/time';
 import { appUrl } from '@/lib/url';
@@ -19,6 +20,7 @@ const requestSchema = z.object({
   entryId: z.uuid(), serviceId: z.uuid(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   startsAt: z.string().min(1, 'Pick a time.'),
+  name: personName,
   note: z.string().trim().max(1000).optional(),
 });
 
@@ -48,10 +50,11 @@ export async function requestBooking(_: ActionState, fd: FormData): Promise<Acti
       startsAt: start, clientNote: d.note || null,
     }).returning();
     bookingId = b.id;
+    if (d.name !== user.name) await db.update(schema.users).set({ name: d.name }).where(eq(schema.users.id, user.id));
     await track('booking_requested', user.id, { bookingId: b.id, producerId: row.producer.id, lookId: row.look.id, tryonId: row.entry.tryonId });
     const stylist = await db.query.users.findFirst({ where: eq(schema.users.id, row.producer.userId) });
     await sendEmail(stylist?.email, `New booking request: ${row.look.title}`,
-      `${user.name ?? 'A client'} requested ${service.name} on ${formatWhen(start)} and attached the look they tried on.\n\nReview it: ${await appUrl()}/studio#bookings`);
+      `${d.name} requested ${service.name} on ${formatWhen(start)} and attached the look they tried on.\n\nReview it: ${await appUrl()}/studio#bookings`);
   } catch (e) {
     if (e instanceof z.ZodError) return { error: e.issues[0]?.message ?? 'Please check the form.' };
     if (e instanceof Error && !('digest' in e)) return { error: e.message };
@@ -103,7 +106,7 @@ export async function cancelBooking(fd: FormData) {
   await db.update(schema.bookings).set({ status: 'cancelled' }).where(eq(schema.bookings.id, b.id));
   const p = await db.query.producers.findFirst({ where: eq(schema.producers.id, b.producerId) });
   const stylist = p && await db.query.users.findFirst({ where: eq(schema.users.id, p.userId) });
-  await sendEmail(stylist?.email, 'A booking was cancelled', `The client cancelled their booking for ${formatWhen(b.startsAt)}.`);
+  await sendEmail(stylist?.email, 'A booking was cancelled', `${user.name ?? 'The client'} cancelled their booking for ${formatWhen(b.startsAt)}.`);
   revalidatePath('/bookings');
 }
 

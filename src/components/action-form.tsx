@@ -17,8 +17,8 @@ function Submit({ label, pendingLabel = 'Saving…', className }: { label: strin
 
 // A form bound to a server action that returns { error } or { ok }. Resets on success when `resetOnOk`.
 // Photos in the form are shrunk in the browser before they are sent.
-export function ActionForm({ action, children, submitLabel, pendingLabel, className, resetOnOk = false, buttonClassName }: {
-  action: Action; children?: React.ReactNode; submitLabel: string; pendingLabel?: string; className?: string; resetOnOk?: boolean; buttonClassName?: string;
+export function ActionForm({ action, children, submitLabel, pendingLabel, className, resetOnOk = false, buttonClassName, okMessage }: {
+  action: Action; children?: React.ReactNode; submitLabel: string; pendingLabel?: string; className?: string; resetOnOk?: boolean; buttonClassName?: string; okMessage?: string;
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(async (prev, fd) => {
     let ready: FormData;
@@ -31,6 +31,7 @@ export function ActionForm({ action, children, submitLabel, pendingLabel, classN
     <form ref={ref} action={formAction} className={className ?? 'space-y-3'}>
       {children}
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+      {state?.ok && okMessage && <p role="status" className="text-sm text-emerald-700">{okMessage}</p>}
       <Submit label={submitLabel} pendingLabel={pendingLabel} className={buttonClassName} />
     </form>
   );

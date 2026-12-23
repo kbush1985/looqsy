@@ -6,6 +6,7 @@ import { formatWhen } from '@/lib/time';
 import { cancelBooking, submitOutcome } from './actions';
 import { ActionForm } from '@/components/action-form';
 import { inputCls } from '@/components/fields';
+import { NameForm } from '@/components/name-form';
 import { StylistLink } from '@/components/stylist-link';
 
 const STATUS: Record<string, string> = {
@@ -22,10 +23,18 @@ export default async function MyBookings({ searchParams }: { searchParams: Promi
     .innerJoin(schema.producers, eq(schema.bookings.producerId, schema.producers.id))
     .where(eq(schema.bookings.clientId, user.id))
     .orderBy(desc(schema.bookings.startsAt));
+  // Requests sent before the app asked for a name reach the stylist without one.
+  const needsName = !user.name && rows.some(({ b }) => b.status === 'requested' || b.status === 'confirmed');
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">My bookings</h1>
       {requested && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Request sent. You’ll get an email when the stylist responds.</p>}
+      {needsName && (
+        <section className="space-y-2 rounded-xl bg-amber-50 p-3">
+          <p className="text-sm text-amber-900">Your stylist can’t see who you are yet. Add your name so they know who is booking.</p>
+          <NameForm name={null} />
+        </section>
+      )}
       {rows.length === 0 ? <p className="text-neutral-600">No bookings yet. Request one from a look in your <Link href="/book" className="underline">LOOQ BOOK</Link>.</p> : (
         <ul className="divide-y divide-neutral-100">
           {rows.map(({ b, s, p, o }) => (
