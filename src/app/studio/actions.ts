@@ -7,6 +7,7 @@ import { adminEmails, requireUser } from '@/lib/auth';
 import { sendEmail } from '@/lib/email';
 import { appUrl } from '@/lib/url';
 import { getProducerForUser, requireProducerFor, uniqueSlug } from '@/lib/producers';
+import { setLookService, setServiceLooks } from '@/lib/look-services';
 import { readImage } from '@/lib/images';
 import { storage } from '@/lib/storage';
 import { labelToMinutes, LOOK_ATTRIBUTES } from '@/lib/format';
@@ -145,6 +146,24 @@ export async function addLook(_: ActionState, fd: FormData): Promise<ActionState
       producerId: p.id, title: d.title, serviceId: d.serviceId ?? null, imageKey,
       attributes: { styleFamily: d.styleFamily, length: d.length, texture: d.texture, technique: d.technique, color: d.color },
     });
+    return done();
+  } catch (e) { return fail(e); }
+}
+
+export async function saveLookService(lookId: string, serviceId: string | null): Promise<ActionState> {
+  try {
+    const user = await producerUser();
+    const p = await requireProducerFor(user.id);
+    await setLookService(p.id, z.uuid().parse(lookId), z.uuid().nullable().parse(serviceId));
+    return done();
+  } catch (e) { return fail(e); }
+}
+
+export async function saveServiceLooks(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const user = await producerUser();
+    const p = await requireProducerFor(user.id);
+    await setServiceLooks(p.id, z.uuid().parse(fd.get('serviceId')), z.array(z.uuid()).parse(fd.getAll('lookId')));
     return done();
   } catch (e) { return fail(e); }
 }
