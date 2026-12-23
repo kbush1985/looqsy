@@ -43,7 +43,7 @@ export default function Privacy() {
 
       <LegalSection title="What else we collect">
         <ul>
-          <li><strong>Account details.</strong> Your name (if you give one), your email address, and whether you joined as a client or a stylist.</li>
+          <li><strong>Account details.</strong> Your name (from Google if you sign in that way, or when you add it; we ask for it when you request a booking), your email address, and whether you joined as a client or a stylist.</li>
           <li><strong>What you do with looks.</strong> The looks you try on, save, remove and rate.</li>
           <li><strong>Bookings.</strong> The stylist, service, date and time, the look you attached, and any note you write. Please only put health details, such as an allergy, in a note if you want the stylist to have them.</li>
           <li><strong>Results after an appointment.</strong> Your rating, and a comment and photo if you choose to add them.</li>

@@ -10,6 +10,7 @@ import { money } from '@/lib/format';
 import { nextDays, TZ } from '@/lib/time';
 import { ActionForm } from '@/components/action-form';
 import { inputCls } from '@/components/fields';
+import { NameInput } from '@/components/name-form';
 import { requestBooking } from '@/app/bookings/actions';
 
 export default async function RequestBooking({ params, searchParams }: {
@@ -41,7 +42,7 @@ export default async function RequestBooking({ params, searchParams }: {
         <div>
           <h1 className="text-xl font-bold">Request this look</h1>
           <p className="text-sm text-neutral-600">{e.look.title} from <Link href={`/s/${e.producer.slug}`} className="underline">{e.producer.displayName}</Link></p>
-          <p className="mt-1 text-xs text-neutral-500">Your try-on is shared with {e.producer.displayName} so they can see exactly what you want. Nothing is charged; the stylist confirms the time.</p>
+          <p className="mt-1 text-xs text-neutral-500">Your name and try-on are shared with {e.producer.displayName} so they know who is booking and exactly what you want. Nothing is charged; the stylist confirms the time.</p>
         </div>
       </div>
 
@@ -83,6 +84,7 @@ export default async function RequestBooking({ params, searchParams }: {
                 </div>
               )}
             </fieldset>
+            <NameInput name={user.name} />
             <label className="block text-sm font-medium">Note for the stylist (optional)
               <textarea name="note" rows={2} className={inputCls} placeholder="Hair length now, allergies, questions…" />
             </label>

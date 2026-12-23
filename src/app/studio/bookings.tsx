@@ -30,7 +30,7 @@ export async function StudioBookings({ producerId }: { producerId: string }) {
                 <img src={urls[i]!} alt="Client's try-on" className="h-24 w-18 shrink-0 rounded-lg object-cover" />
               )}
               <div className="flex-1 space-y-1">
-                <div className="font-medium">{client.name ?? 'Client'} · {s.name} ({money(s.priceCents)})</div>
+                <div className="font-medium">{client.name ?? 'Client (no name given yet)'} · {s.name} ({money(s.priceCents)})</div>
                 <div className="text-neutral-600">{formatWhen(b.startsAt)}{look ? ` · wants “${look.title}”` : ''}</div>
                 {b.clientNote && <p className="text-neutral-700">“{b.clientNote}”</p>}
                 <div className="flex gap-2 pt-1">
