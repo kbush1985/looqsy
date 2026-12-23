@@ -8,6 +8,7 @@ import { db, schema } from '@/db';
 import { getAppUser, requireUser } from '@/lib/auth';
 import { readImage } from '@/lib/images';
 import { storage } from '@/lib/storage';
+import { SELFIE_CONSENT } from '@/lib/consent';
 import { currentSelfie, visibleLook } from '@/lib/looks';
 import { runQueue } from '@/lib/jobs';
 import { getProvider, isAsync } from '@/lib/engine';
@@ -37,13 +38,16 @@ export async function uploadSelfieAndTry(_: ActionState, fd: FormData): Promise<
   try {
     const user = await requireUser();
     const lookId = z.uuid().parse(fd.get('lookId'));
-    if (fd.get('consent') !== 'on') return { error: 'Please agree to how your photo is used before uploading.' };
+    // The checkbox sends the wording that was on screen, so a page opened before a wording change can't record the new text.
+    const consent = fd.get('consent');
+    if (!consent) return { error: 'Please agree to how your photo is used before uploading.' };
+    if (consent !== SELFIE_CONSENT) return { error: 'We’ve updated how we describe the use of your photo. Please reload this page and read it before uploading.' };
     if (!(await visibleLook(lookId))) return { error: 'This look is no longer available.' };
     const img = await readImage(fd.get('photo'));
     // One active selfie per person: retire the previous one.
     const prev = await currentSelfie(user.id);
     const imageKey = await storage.put('selfies', img.body, img.contentType);
-    const [selfie] = await db.insert(schema.selfies).values({ userId: user.id, imageKey, consentAt: new Date() }).returning();
+    const [selfie] = await db.insert(schema.selfies).values({ userId: user.id, imageKey, consentAt: new Date(), consentText: SELFIE_CONSENT }).returning();
     if (prev?.imageKey) {
       await db.update(schema.selfies).set({ deletedAt: new Date(), imageKey: null }).where(eq(schema.selfies.id, prev.id));
       await storage.remove(prev.imageKey);

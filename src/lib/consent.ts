@@ -1,0 +1,4 @@
+// What a client agrees to before uploading a selfie. The exact text is saved with each selfie (selfies.consent_text),
+// so changing it here never alters what earlier clients agreed to.
+// Interim wording, pending the lawyer's review. Keep it in step with "Who sees your information" in src/app/privacy/page.tsx.
+export const SELFIE_CONSENT = 'I agree that LOOQSY uses an AI model on this photo of me to preview hairstyles. My photo and results are not public. A stylist sees a result only if I attach it to a booking request. The small team that runs LOOQSY can reach my photo and results when needed to run the service, give support or look into a problem. Companies that run parts of the service for LOOQSY, such as photo storage and AI servers, handle them too. I can delete my photo and results at any time from my LOOQ BOOK.';

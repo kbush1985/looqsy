@@ -45,6 +45,7 @@ export default function Privacy() {
         <ul>
           <li><strong>Account details.</strong> Your name (from Google if you sign in that way, or when you add it; we ask for it when you request a booking), your email address, and whether you joined as a client or a stylist.</li>
           <li><strong>What you do with looks.</strong> The looks you try on, save, remove and rate.</li>
+          <li><strong>Your agreement.</strong> When you upload a selfie, we record the wording you agreed to and when.</li>
           <li><strong>Bookings.</strong> The stylist, service, date and time, the look you attached, and any note you write. Please only put health details, such as an allergy, in a note if you want the stylist to have them.</li>
           <li><strong>Results after an appointment.</strong> Your rating, and a comment and photo if you choose to add them.</li>
           <li><strong>Stylist details.</strong> Your business name, bio, service area, Instagram handle, license state and number, services, prices, hours, and portfolio photos.</li>
@@ -91,7 +92,7 @@ export default function Privacy() {
       </LegalSection>
 
       <LegalSection title="How long we keep things">
-        <p>We don’t delete information automatically after a set time. We keep your selfie until you replace or delete it, and your previews, bookings and account details until you delete them or ask us to. After you delete your photos, we keep a record that a try-on took place, without the pictures. After you delete your account, we keep only activity counts that are no longer linked to you. Emails we already sent about a booking can’t be taken back.</p>
+        <p>We don’t delete information automatically after a set time. We keep your selfie until you replace or delete it, and your previews, bookings and account details until you delete them or ask us to. After you delete your photos, we keep a record that a try-on took place and of what you agreed to when you uploaded your selfie, without the pictures. After you delete your account, we keep only activity counts that are no longer linked to you. Emails we already sent about a booking can’t be taken back.</p>
       </LegalSection>
 
       <LegalSection title="Cookies">
