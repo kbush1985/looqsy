@@ -54,7 +54,7 @@ export async function requestBooking(_: ActionState, fd: FormData): Promise<Acti
     await track('booking_requested', user.id, { bookingId: b.id, producerId: row.producer.id, lookId: row.look.id, tryonId: row.entry.tryonId });
     const stylist = await db.query.users.findFirst({ where: eq(schema.users.id, row.producer.userId) });
     await sendEmail(stylist?.email, `New booking request: ${row.look.title}`,
-      `${d.name} requested ${service.name} on ${formatWhen(start)} and attached the look they tried on.\n\nReview it: ${await appUrl()}/studio#bookings`);
+      `${d.name} requested ${service.name} on ${formatWhen(start)} and attached the look they tried on.\n\nReview it: ${await appUrl()}/bookings`);
   } catch (e) {
     if (e instanceof z.ZodError) return { error: e.issues[0]?.message ?? 'Please check the form.' };
     if (e instanceof Error && !('digest' in e)) return { error: e.message };
@@ -84,6 +84,7 @@ export async function respondToBooking(fd: FormData) {
     decision === 'confirmed'
       ? `You're booked for ${formatWhen(b.startsAt)}. Details: ${await appUrl()}/bookings`
       : `${p.displayName} can't do ${formatWhen(b.startsAt)}. You can request another time or another stylist: ${await appUrl()}/book`);
+  revalidatePath('/bookings');
   revalidatePath('/studio');
 }
 
@@ -95,6 +96,7 @@ export async function markCompleted(fd: FormData) {
   const client = await db.query.users.findFirst({ where: eq(schema.users.id, b.clientId) });
   await sendEmail(client?.email, `How did your look with ${p.displayName} turn out?`,
     `Share a photo of your finished look and a quick rating: ${await appUrl()}/bookings`);
+  revalidatePath('/bookings');
   revalidatePath('/studio');
 }
 

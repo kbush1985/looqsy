@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { desc, eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
+import { getProducerForUser } from '@/lib/producers';
 import { formatWhen } from '@/lib/time';
 import { cancelBooking, submitOutcome } from './actions';
+import { ClientBookings } from './client-bookings';
 import { ActionForm } from '@/components/action-form';
 import { inputCls } from '@/components/fields';
 import { NameForm } from '@/components/name-form';
@@ -16,6 +18,8 @@ const STATUS: Record<string, string> = {
 export default async function MyBookings({ searchParams }: { searchParams: Promise<{ requested?: string }> }) {
   const user = await requireUser();
   const { requested } = await searchParams;
+  // Stylists answer client requests here too, above the appointments they booked as clients themselves.
+  const producer = user.role === 'client' ? undefined : await getProducerForUser(user.id);
   const rows = await db.select({ b: schema.bookings, s: schema.services, p: schema.producers, o: schema.outcomes })
     .from(schema.bookings)
     .leftJoin(schema.outcomes, eq(schema.outcomes.bookingId, schema.bookings.id))
@@ -27,7 +31,9 @@ export default async function MyBookings({ searchParams }: { searchParams: Promi
   const needsName = !user.name && rows.some(({ b }) => b.status === 'requested' || b.status === 'confirmed');
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">My bookings</h1>
+      <h1 className="text-2xl font-bold">{producer ? 'Bookings' : 'My bookings'}</h1>
+      {producer && <ClientBookings producerId={producer.id} />}
+      {producer && <h2 className="pt-2 font-semibold">Appointments you booked</h2>}
       {requested && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Request sent. You’ll get an email when the stylist responds.</p>}
       {needsName && (
         <section className="space-y-2 rounded-xl bg-amber-50 p-3">
