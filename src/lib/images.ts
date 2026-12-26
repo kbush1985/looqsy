@@ -30,3 +30,18 @@ export async function stripMetadata(body: Buffer, contentType: string): Promise<
     throw new Error("We couldn't read this photo. Please try a different one.");
   }
 }
+
+// The try-on model zooms in, or draws a different face, when the client's photo is small (tested 26 Dec 2026:
+// 200 to 512 px went wrong, the same photos enlarged to 1024 px came out right). The worker only ever shrinks
+// photos to 1024 px, so enlarge smaller ones here. This can't add detail the photo doesn't have.
+const TRYON_EDGE = 1024;
+export async function enlargeSmallSelfie(img: { body: Buffer; contentType: string }): Promise<{ body: Buffer; contentType: string }> {
+  const { width, height } = await sharp(img.body).metadata();
+  if (Math.max(width, height) >= TRYON_EDGE) return img;
+  const body = await sharp(img.body)
+    .resize({ width: TRYON_EDGE, height: TRYON_EDGE, fit: 'inside', kernel: 'lanczos3' })
+    .flatten({ background: '#fff' }) // JPEG has no transparency
+    .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
+    .toBuffer();
+  return { body, contentType: 'image/jpeg' };
+}

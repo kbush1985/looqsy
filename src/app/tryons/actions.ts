@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { db, schema } from '@/db';
 import { getAppUser, requireUser } from '@/lib/auth';
-import { readImage } from '@/lib/images';
+import { enlargeSmallSelfie, readImage } from '@/lib/images';
 import { storage } from '@/lib/storage';
 import { SELFIE_CONSENT } from '@/lib/consent';
 import { currentSelfie, visibleLook } from '@/lib/looks';
@@ -43,7 +43,7 @@ export async function uploadSelfieAndTry(_: ActionState, fd: FormData): Promise<
     if (!consent) return { error: 'Please agree to how your photo is used before uploading.' };
     if (consent !== SELFIE_CONSENT) return { error: 'We’ve updated how we describe the use of your photo. Please reload this page and read it before uploading.' };
     if (!(await visibleLook(lookId))) return { error: 'This look is no longer available.' };
-    const img = await readImage(fd.get('photo'));
+    const img = await enlargeSmallSelfie(await readImage(fd.get('photo')));
     // One active selfie per person: retire the previous one.
     const prev = await currentSelfie(user.id);
     const imageKey = await storage.put('selfies', img.body, img.contentType);
