@@ -8,6 +8,7 @@ import { isPublic } from '@/lib/producers';
 import { storage } from '@/lib/storage';
 import { syncStaleTryon } from '@/lib/jobs';
 import { AutoRefresh } from '@/components/auto-refresh';
+import { FullScreenPhotos } from '@/components/full-screen-photos';
 import { TryonReveal } from '@/components/tryon-reveal';
 import { StylistLink } from '@/components/stylist-link';
 import { rateTryon, retryTryon, saveToBook } from '../actions';
@@ -32,18 +33,32 @@ export default async function TryonPage({ params }: { params: Promise<{ id: stri
   // Fallback for a missed RunPod webhook: while the client watches, check the job ourselves.
   if (t.status === 'running' && t.externalJobId) after(() => syncStaleTryon(t.id));
 
+  // Full screen shows whichever of the two pictures exist, the client's own first.
+  const photos = [
+    ...(resultUrl ? [{ url: resultUrl, label: 'You', alt: 'You with this look' }] : []),
+    ...(lookUrl ? [{ url: lookUrl, label: 'Original', alt: look?.title ?? 'The original look' }] : []),
+  ];
+
   return (
     <div className="space-y-5">
       {pending && <AutoRefresh />}
       <h1 className="text-2xl font-bold">{look?.title ?? 'Your try-on'}</h1>
       <div className="grid grid-cols-2 gap-3">
         <figure className="space-y-1">
-          <TryonReveal key={t.id} pending={pending} selfieUrl={selfieUrl} resultUrl={resultUrl} />
+          <div className="relative">
+            <TryonReveal key={t.id} pending={pending} selfieUrl={selfieUrl} resultUrl={resultUrl} />
+            {resultUrl && <FullScreenPhotos photos={photos} start={0} />}
+          </div>
           <figcaption className="text-xs text-neutral-500">You</figcaption>
         </figure>
         <figure className="space-y-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {lookUrl && <img src={lookUrl} alt={look?.title} className="aspect-[3/4] w-full rounded-xl object-cover" />}
+          {lookUrl && (
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={lookUrl} alt={look?.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
+              <FullScreenPhotos photos={photos} start={photos.length - 1} />
+            </div>
+          )}
           <figcaption className="text-xs text-neutral-500">{producer ? <>Original by <StylistLink p={producer} className="underline" /></> : 'Original'}</figcaption>
         </figure>
       </div>
