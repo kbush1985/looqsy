@@ -30,7 +30,7 @@ export default async function AdminLooks() {
         <h1 className="text-2xl font-bold">Look try-on setup</h1>
         <p className="text-sm text-neutral-600">
           {ready} of {looks.length} looks ready. Clients can only try on a look once its hair-only reference and description are approved.
-          Check that the reference shows only the hair (no face, earrings or backdrop) and that the description matches the style, with no parting unless the look has one.
+          Check that the reference shows only the hair (no face, earrings or backdrop) and that the description matches the style, with no parting unless the look has one. If the reference has a skin-colored edge along the hairline, remake it with that skin removed, or it can show as a rim on clients.
         </p>
         <DescriptionGuide />
       </div>
@@ -62,7 +62,10 @@ export default async function AdminLooks() {
                 <>
                   <form action={prepareHairRef}><input type="hidden" name="id" value={l.id} /><button className={btn}>{l.hairRefKey ? 'Remake reference' : 'Make hair-only reference'}</button></form>
                   {l.hairRefKey && (
-                    <form action={prepareHairRef}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="mode" value="tight" /><button className={btn}>Remake (tighter mask)</button></form>
+                    <>
+                      <form action={prepareHairRef}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="mode" value="tight" /><button className={btn}>Remake (tighter mask)</button></form>
+                      <form action={prepareHairRef}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="mode" value="hairline" /><button className={btn}>Remake (remove skin at hairline)</button></form>
+                    </>
                   )}
                 </>
               )}

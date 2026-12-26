@@ -25,4 +25,10 @@ v0.20 decision 12. Plan: "Hosting the LOOQ try-on model: plan and costs".
 - Start-up: weights 37 s from a warm local disk; the Lightning adapter is merged directly (1 s, was 144 s
   through diffusers/peft; same images). Generation 14-16 s per image.
 
+## Reference modes (`prepare_look`)
+
+- `scored` (default), `tight` (backdrop or jewellery leaking in), `hairline` (the look photo's skin showing
+  along the hairline). Tested 26 Dec 2026 on the live model with the silver pixie, 11 test photos: an orange
+  rim measured on 4 of 11 results with `scored` and on none that could be seen with `hairline`.
+
 Local check on a GPU pod: `python -c "import handler; print(handler.handler({'input': {...}}))"`.
