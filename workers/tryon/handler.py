@@ -11,7 +11,7 @@ Actions (input.action):
     upload_url        optional signed PUT URL; the result is uploaded there as image/png.
                       Without it, the result comes back as base64 (tests only).
   "prepare_look"
-    look_url, upload_url, mode ("scored" | "tight")  -> hair-only reference for a catalogue look
+    look_url, upload_url, mode ("scored" | "tight" | "hairline")  -> hair-only reference for a catalogue look
 Selfies and results are never written to disk; nothing is kept after the job.
 """
 import base64
