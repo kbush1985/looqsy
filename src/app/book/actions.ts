@@ -1,10 +1,10 @@
 'use server';
-import { and, eq, isNotNull } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
-import { storage } from '@/lib/storage';
+import { deletePhotos } from '@/lib/deletion';
 import { track } from '@/lib/events';
 
 export async function removeFromBook(fd: FormData) {
@@ -16,15 +16,10 @@ export async function removeFromBook(fd: FormData) {
   revalidatePath('/book');
 }
 
-// Deletes the person's photos and every generated result image (manuscript ch. 13: clear deletion controls).
-// Rows stay, without images, so funnel counts remain accurate.
+// Deletes every photo of the person, including ones they shared after an appointment.
 export async function deleteMyImages() {
   const user = await requireUser();
-  const selfies = await db.query.selfies.findMany({ where: and(eq(schema.selfies.userId, user.id), isNotNull(schema.selfies.imageKey)) });
-  const results = await db.query.tryons.findMany({ where: and(eq(schema.tryons.userId, user.id), isNotNull(schema.tryons.resultKey)) });
-  await Promise.all([...selfies.map((s) => storage.remove(s.imageKey!)), ...results.map((t) => storage.remove(t.resultKey!))]);
-  await db.update(schema.selfies).set({ imageKey: null, deletedAt: new Date() }).where(eq(schema.selfies.userId, user.id));
-  await db.update(schema.tryons).set({ resultKey: null }).where(eq(schema.tryons.userId, user.id));
-  await db.delete(schema.looqbookEntries).where(eq(schema.looqbookEntries.userId, user.id));
+  await deletePhotos(user.id);
   revalidatePath('/book');
+  revalidatePath('/account');
 }

@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { bookEntries } from '@/lib/book';
 import { currentSelfie } from '@/lib/looks';
+import { isPublic } from '@/lib/producers';
+import { StylistLink } from '@/components/stylist-link';
 import { deleteMyImages, removeFromBook } from './actions';
 
 export default async function LooqBook() {
@@ -22,8 +24,8 @@ export default async function LooqBook() {
                   <img src={e.resultUrl ?? e.lookUrl} alt={e.look.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
                 </Link>
                 <div className="text-sm font-medium">{e.look.title}</div>
-                <div className="text-xs text-neutral-500">by <Link href={`/s/${e.producer.slug}`} className="underline">{e.producer.displayName}</Link></div>
-                <Link href={`/request/${e.entry.id}`} className="block rounded-full bg-violet-600 px-3 py-1.5 text-center text-xs font-medium text-white">Request this look</Link>
+                <div className="text-xs text-neutral-500">by <StylistLink p={e.producer} className="underline" /></div>
+                {isPublic(e.producer) && <Link href={`/request/${e.entry.id}`} className="block rounded-full bg-violet-600 px-3 py-1.5 text-center text-xs font-medium text-white">Request this look</Link>}
                 <div className="flex items-center justify-between text-xs">
                   <label className="flex items-center gap-1"><input type="checkbox" name="id" value={e.entry.id} /> Compare</label>
                   <button formAction={removeFromBook} name="removeId" value={e.entry.id} className="text-neutral-500 hover:text-red-600">Remove</button>
@@ -35,11 +37,13 @@ export default async function LooqBook() {
         </form>
       )}
       <section className="space-y-2 rounded-2xl border border-neutral-200 p-4 text-sm">
-        <h2 className="font-semibold">Your photo</h2>
+        <h2 className="font-semibold">Your photos</h2>
         <p className="text-neutral-600">{selfie?.imageKey ? 'Your current photo is stored privately and used only for your try-ons.' : 'No photo on file.'}</p>
         <form action={deleteMyImages}>
-          <button className="text-red-600 underline">Delete my photo and all try-on images</button>
+          <button className="text-red-600 underline">Delete all my photos</button>
         </form>
+        <p className="text-xs text-neutral-500">This deletes your selfie, your try-on images and any result photos you shared after an appointment, and empties your LOOQ BOOK. It can’t be undone.</p>
+        <Link href="/account" className="inline-block text-violet-700 underline">Your account</Link>
       </section>
     </div>
   );

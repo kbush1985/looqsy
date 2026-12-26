@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { getAppUser } from '@/lib/auth';
-import { currentSelfie, visibleLook } from '@/lib/looks';
+import { SELFIE_CONSENT } from '@/lib/consent';
+import { currentSelfie, lookForViewer, otherLooksForService } from '@/lib/looks';
 import { storage } from '@/lib/storage';
 import { money } from '@/lib/format';
 import { ActionForm } from '@/components/action-form';
-import { VerificationBadge } from '@/components/fields';
+import { LookStrip } from '@/components/look-strip';
+import { PreviewNotice, VerificationBadge } from '@/components/fields';
 import { TrackView } from '@/components/track-view';
 import { tryWithCurrentSelfie, uploadSelfieAndTry } from '@/app/tryons/actions';
 
@@ -21,9 +23,10 @@ function SelfieUpload({ lookId, again }: { lookId: string; again?: boolean }) {
         <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required className="mt-2 block text-sm" />
       </label>
       <label className="flex items-start gap-2 text-xs text-neutral-600">
-        <input type="checkbox" name="consent" className="mt-0.5" />
-        <span>I agree that LOOQSY processes this photo of me with an AI model to preview hairstyles. My photo is private. Only I can see my results, unless I attach one to a booking request, which shares it with that stylist. I can delete my photo and results at any time from my LOOQ BOOK.</span>
+        <input type="checkbox" name="consent" value={SELFIE_CONSENT} className="mt-0.5" />
+        <span>{SELFIE_CONSENT}</span>
       </label>
+      <p className="text-xs text-neutral-500">More about how we handle photos: <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>
     </ActionForm>
   );
 }
@@ -31,20 +34,22 @@ function SelfieUpload({ lookId, again }: { lookId: string; again?: boolean }) {
 export default async function LookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const row = await visibleLook(id);
+  const user = await getAppUser();
+  const row = await lookForViewer(id, user);
   if (!row) notFound();
-  const { look, producer } = row;
-  const [img, service, user] = await Promise.all([
+  const { look, producer, live } = row;
+  const [img, service] = await Promise.all([
     storage.signedUrl(look.imageKey),
     look.serviceId ? db.query.services.findFirst({ where: eq(schema.services.id, look.serviceId) }) : null,
-    getAppUser(),
   ]);
+  const others = service?.active ? await otherLooksForService(service.id, look.id) : [];
+  const otherUrls = await Promise.all(others.map((l) => storage.signedUrl(l.imageKey)));
   const selfie = user ? await currentSelfie(user.id) : null;
   const attrs = Object.values(look.attributes).filter(Boolean) as string[];
 
   return (
     <div className="space-y-5">
-      <TrackView name="look_viewed" props={{ lookId: look.id, producerId: producer.id }} />
+      {live ? <TrackView name="look_viewed" props={{ lookId: look.id, producerId: producer.id }} /> : <PreviewNotice />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={img} alt={look.title} className="max-h-[70vh] w-full rounded-2xl object-cover" />
       <div className="space-y-1">
@@ -54,7 +59,7 @@ export default async function LookPage({ params }: { params: Promise<{ id: strin
         {service && service.active && <p className="text-sm text-neutral-600">{service.name} · {money(service.priceCents)} · {service.durationMinutes} min</p>}
       </div>
 
-      <section className="space-y-3 rounded-2xl bg-violet-50 p-4">
+      {live && <section className="space-y-3 rounded-2xl bg-violet-50 p-4">
         <h2 className="font-semibold">See it on you</h2>
         {!user ? (
           <Link href={`/sign-up?redirect_url=/looks/${look.id}`} className="block rounded-full bg-violet-600 px-4 py-3 text-center font-medium text-white">Sign up to try it on</Link>
@@ -70,7 +75,14 @@ export default async function LookPage({ params }: { params: Promise<{ id: strin
         ) : (
           <SelfieUpload lookId={look.id} />
         )}
-      </section>
+      </section>}
+
+      {others.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-semibold">More {service!.name} looks</h2>
+          <LookStrip looks={others.map((l, i) => ({ id: l.id, title: l.title, url: otherUrls[i] }))} />
+        </section>
+      )}
     </div>
   );
 }

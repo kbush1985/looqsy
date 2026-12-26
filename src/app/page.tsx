@@ -8,7 +8,7 @@ export default function Home() {
       <p className="text-neutral-600">Try a stylist&apos;s real work on your own photo, save it to your LOOQ BOOK, and request it from the stylist who made it.</p>
       <div className="flex gap-3">
         <Link href="/looks" className="rounded-full bg-violet-600 px-5 py-2.5 font-medium text-white">Browse looks</Link>
-        <Link href="/onboarding" className="rounded-full border border-neutral-300 px-5 py-2.5 font-medium">I&apos;m a stylist</Link>
+        <Link href="/stylists" className="rounded-full border border-neutral-300 px-5 py-2.5 font-medium">I&apos;m a stylist</Link>
       </div>
     </section>
   );

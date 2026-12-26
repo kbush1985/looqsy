@@ -1,0 +1,1 @@
+ALTER TABLE "selfies" ADD COLUMN "consent_text" text;

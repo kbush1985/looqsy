@@ -26,6 +26,9 @@ export const producers = pgTable('producers', {
   licenseJurisdiction: text('license_jurisdiction'),
   licenseNumber: text('license_number'),
   verification: verificationEnum('verification').notNull().default('self_reported'),
+  // Null until an admin approves the page. Until then the page, its looks and its photos are not public.
+  // Separate from `verification`, which is about the license. Read it through isPublic / publicProducer.
+  approvedAt: timestamp('approved_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [uniqueIndex('producers_user_idx').on(t.userId), uniqueIndex('producers_slug_idx').on(t.slug)]);
 
@@ -80,6 +83,7 @@ export const selfies = pgTable('selfies', {
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   imageKey: text('image_key'),
   consentAt: timestamp('consent_at', { withTimezone: true }).notNull(),
+  consentText: text('consent_text'), // the exact wording agreed to; null for selfies uploaded before this was saved
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });

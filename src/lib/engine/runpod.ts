@@ -32,6 +32,7 @@ export const runpodApi = {
   run: (input: Record<string, unknown>, webhook?: string) => call<RunpodJob>('/run', webhook ? { input, webhook } : { input }),
   runsync: (input: Record<string, unknown>) => call<RunpodJob>('/runsync', { input }),
   status: (jobId: string) => call<RunpodJob>(`/status/${encodeURIComponent(jobId)}`),
+  cancel: (jobId: string) => call<RunpodJob>(`/cancel/${encodeURIComponent(jobId)}`, {}),
 };
 
 // Maps a RunPod job to the app's job state. A worker-side error comes back as output.error.
@@ -68,5 +69,8 @@ export const runpodProvider: AsyncTryOnProvider = {
   },
   async check(jobId) {
     return jobState(await runpodApi.status(jobId));
+  },
+  async cancel(jobId) {
+    await runpodApi.cancel(jobId);
   },
 };

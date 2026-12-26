@@ -3,8 +3,11 @@ import { and, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { db, schema } from '@/db';
-import { requireUser } from '@/lib/auth';
+import { adminEmails, requireUser } from '@/lib/auth';
+import { sendEmail } from '@/lib/email';
+import { appUrl } from '@/lib/url';
 import { getProducerForUser, requireProducerFor, uniqueSlug } from '@/lib/producers';
+import { setLookService, setServiceLooks } from '@/lib/look-services';
 import { readImage } from '@/lib/images';
 import { storage } from '@/lib/storage';
 import { labelToMinutes, LOOK_ATTRIBUTES } from '@/lib/format';
@@ -21,6 +24,19 @@ function fail(e: unknown): ActionState {
   throw e; // redirects and framework errors
 }
 const done = (): ActionState => { revalidatePath('/studio'); return { ok: true }; };
+
+// The page isn't public until an admin approves it, so tell them there is one to look at.
+async function notifyAdminsOfNewStylist(p: typeof schema.producers.$inferSelect, email: string | null) {
+  const url = await appUrl();
+  const text = [
+    `${p.displayName} joined LOOQSY as a stylist. Their page is hidden until you approve it.`,
+    [`Email: ${email ?? 'not given'}`, `Where they work: ${p.serviceArea ?? 'not given'}`, `Instagram: ${p.instagram ?? 'not given'}`,
+      `License: ${[p.licenseJurisdiction, p.licenseNumber].filter(Boolean).join(' ') || 'not given'}`].join('\n'),
+    'They have only just made their profile, so their looks may not be there yet.',
+    `See their page: ${url}/s/${p.slug}\nApprove or reject: ${url}/admin#stylists`,
+  ].join('\n\n');
+  await Promise.all(adminEmails().map((to) => sendEmail(to, `New stylist: ${p.displayName}`, text)));
+}
 
 const profileSchema = z.object({
   displayName: z.string().trim().min(2, 'Add your name or business name.').max(80),
@@ -41,7 +57,8 @@ export async function saveProfile(_: ActionState, fd: FormData): Promise<ActionS
         ...(licenseChanged && existing.verification === 'verified' ? { verification: 'self_reported' as const } : {}),
       }).where(eq(schema.producers.id, existing.id));
     } else {
-      await db.insert(schema.producers).values({ ...data, userId: user.id, slug: await uniqueSlug(data.displayName) });
+      const [p] = await db.insert(schema.producers).values({ ...data, userId: user.id, slug: await uniqueSlug(data.displayName) }).returning();
+      await notifyAdminsOfNewStylist(p, user.email);
     }
     return done();
   } catch (e) { return fail(e); }
@@ -133,6 +150,24 @@ export async function addLook(_: ActionState, fd: FormData): Promise<ActionState
   } catch (e) { return fail(e); }
 }
 
+export async function saveLookService(lookId: string, serviceId: string | null): Promise<ActionState> {
+  try {
+    const user = await producerUser();
+    const p = await requireProducerFor(user.id);
+    await setLookService(p.id, z.uuid().parse(lookId), z.uuid().nullable().parse(serviceId));
+    return done();
+  } catch (e) { return fail(e); }
+}
+
+export async function saveServiceLooks(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const user = await producerUser();
+    const p = await requireProducerFor(user.id);
+    await setServiceLooks(p.id, z.uuid().parse(fd.get('serviceId')), z.array(z.uuid()).parse(fd.getAll('lookId')));
+    return done();
+  } catch (e) { return fail(e); }
+}
+
 export async function deleteLook(fd: FormData) {
   const user = await producerUser();
   const p = await requireProducerFor(user.id);
@@ -142,6 +177,6 @@ export async function deleteLook(fd: FormData) {
   // Looks that clients already tried on are hidden rather than deleted, so their LOOQ BOOK history keeps its reference.
   const used = await db.query.tryons.findFirst({ where: eq(schema.tryons.lookId, id) });
   if (used) await db.update(schema.looks).set({ hidden: true }).where(eq(schema.looks.id, id));
-  else { await db.delete(schema.looks).where(eq(schema.looks.id, id)); await storage.remove(look.imageKey); }
+  else { await db.delete(schema.looks).where(eq(schema.looks.id, id)); await storage.remove(look.imageKey); if (look.hairRefKey) await storage.remove(look.hairRefKey); }
   revalidatePath('/studio');
 }

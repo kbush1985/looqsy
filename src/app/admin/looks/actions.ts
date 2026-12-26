@@ -11,6 +11,8 @@ import { runpodApi } from '@/lib/engine/runpod';
 // its photo and a written description, both checked by a person before clients can try it on.
 
 const id = (fd: FormData) => z.uuid().parse(fd.get('id'));
+// How the worker cuts the hair out; see workers/tryon/prep.py.
+const refMode = z.enum(['scored', 'tight', 'hairline']);
 const done = () => revalidatePath('/admin/looks');
 
 export async function saveLookText(fd: FormData) {
@@ -36,9 +38,10 @@ export async function prepareHairRef(fd: FormData) {
     action: 'prepare_look',
     look_url: await storage.signedUrl(look.imageKey, 1800),
     upload_url: await storage.signedPutUrl(key, 'image/png', 1800),
-    mode: fd.get('mode') === 'tight' ? 'tight' : 'scored',
+    mode: refMode.catch('scored').parse(fd.get('mode')),
   });
   await db.update(schema.looks).set({ hairRefKey: key, hairRefJobId: job.id, hairRefApprovedAt: null }).where(eq(schema.looks.id, lookId));
+  if (look.hairRefKey) await storage.remove(look.hairRefKey); // the remade reference replaces it
   await settle(lookId, job);
   done();
 }

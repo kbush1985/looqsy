@@ -5,10 +5,12 @@ import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { bookEntries } from '@/lib/book';
 import { openSlots } from '@/lib/booking';
+import { isPublic } from '@/lib/producers';
 import { money } from '@/lib/format';
 import { nextDays, TZ } from '@/lib/time';
 import { ActionForm } from '@/components/action-form';
 import { inputCls } from '@/components/fields';
+import { NameInput } from '@/components/name-form';
 import { requestBooking } from '@/app/bookings/actions';
 
 export default async function RequestBooking({ params, searchParams }: {
@@ -18,12 +20,13 @@ export default async function RequestBooking({ params, searchParams }: {
   const { entryId } = await params;
   if (!/^[0-9a-f-]{36}$/.test(entryId)) notFound();
   const [e] = await bookEntries(user.id, [entryId]);
-  if (!e || e.producer.verification === 'rejected') notFound();
+  if (!e || !isPublic(e.producer)) notFound();
   const services = await db.query.services.findMany({
     where: and(eq(schema.services.producerId, e.producer.id), eq(schema.services.active, true)), orderBy: asc(schema.services.name),
   });
+  const lookService = services.find((s) => s.id === e.look.serviceId);
   const sp = await searchParams;
-  const service = services.find((s) => s.id === sp.service) ?? services.find((s) => s.id === e.look.serviceId) ?? services[0];
+  const service = services.find((s) => s.id === sp.service) ?? lookService ?? services[0];
   const days = nextDays(30);
   const date = days.includes(sp.date ?? '') ? sp.date! : days[1] ?? days[0];
   const slots = service ? await openSlots(e.producer.id, service.durationMinutes, date) : [];
@@ -39,7 +42,7 @@ export default async function RequestBooking({ params, searchParams }: {
         <div>
           <h1 className="text-xl font-bold">Request this look</h1>
           <p className="text-sm text-neutral-600">{e.look.title} from <Link href={`/s/${e.producer.slug}`} className="underline">{e.producer.displayName}</Link></p>
-          <p className="mt-1 text-xs text-neutral-500">Your try-on is shared with {e.producer.displayName} so they can see exactly what you want. Nothing is charged; the stylist confirms the time.</p>
+          <p className="mt-1 text-xs text-neutral-500">Your name and try-on are shared with {e.producer.displayName} so they know who is booking and exactly what you want. Nothing is charged; the stylist confirms the time.</p>
         </div>
       </div>
 
@@ -54,6 +57,7 @@ export default async function RequestBooking({ params, searchParams }: {
             </label>
             <button className="rounded-full border border-neutral-300 px-3 py-2 text-sm">Update</button>
           </form>
+          {lookService && <p className="text-xs text-neutral-500">{e.producer.displayName} does this look as {lookService.name}.</p>}
 
           <div className="space-y-2">
             <p className="text-sm font-medium">Day</p>
@@ -80,6 +84,7 @@ export default async function RequestBooking({ params, searchParams }: {
                 </div>
               )}
             </fieldset>
+            <NameInput name={user.name} />
             <label className="block text-sm font-medium">Note for the stylist (optional)
               <textarea name="note" rows={2} className={inputCls} placeholder="Hair length now, allergies, questions…" />
             </label>
