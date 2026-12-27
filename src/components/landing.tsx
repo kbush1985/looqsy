@@ -1,6 +1,15 @@
 import Link from 'next/link';
 import { WaitlistForm } from '@/components/waitlist-form';
 
+const looks = [
+  ['braids', 'Long black side-swept braids with curly ends'],
+  ['blonde-bob', 'Wavy blonde bob'],
+  ['curly-pixie', 'Black curly pixie cut'],
+  ['body-wave', 'Long black body wave with a side part'],
+  ['silver-pixie', 'Silver and black pixie cut swept back'],
+  ['black-bob', 'Sleek black bob with a side part'],
+];
+
 const steps = [
   ['See the look', 'Try a stylist’s real work on your own photo with an AI preview.'],
   ['Find the artist', 'Every look comes from the stylist who did it. Save your favorites to your LOOQ BOOK.'],
@@ -18,9 +27,16 @@ export function Landing({ source }: { source: string | null }) {
           <p className="text-neutral-600">Try a hairstyle on your own photo, then book the stylist who does it. We’re still building LOOQSY. Leave your email and we’ll tell you when it opens.</p>
           <WaitlistForm source={source} />
         </div>
-        {/* An illustration, not a client: we don't show try-ons of real people here. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/landing-character.webp" width={800} height={800} alt="Illustration of a smiling woman with a curly high puff" className="w-full rounded-3xl" />
+        {/* Real try-on results of a test candidate who agreed to appear on a public page. If they change their mind, remove this figure, public/landing and src/app/opengraph-image.png. */}
+        <figure className="space-y-2">
+          <div className="grid grid-cols-2 gap-2">
+            {looks.map(([file, alt]) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={file} src={`/landing/${file}.webp`} width={600} height={750} alt={alt} className="w-full rounded-2xl" />
+            ))}
+          </div>
+          <figcaption className="text-center text-xs text-neutral-500">One person, six looks. AI previews made with LOOQSY.</figcaption>
+        </figure>
       </section>
 
       <section className="space-y-4">
