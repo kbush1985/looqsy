@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ClerkProvider, Show, UserButton } from '@clerk/nextjs';
+import { LooksLink } from '@/components/looks-link';
 import { StudioLink } from '@/components/studio-link';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import './globals.css';
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-100 bg-white/90 px-4 py-3 backdrop-blur">
             <Link href="/" className="text-lg font-bold tracking-tight">LOOQSY</Link>
             <nav className="flex items-center gap-2.5 whitespace-nowrap text-xs sm:gap-4 sm:text-sm">
-              <Link href="/looks">Looks</Link>
+              <Suspense fallback={null}><LooksLink /></Suspense>
               <Suspense fallback={null}>
               <Show when="signed-in">
                 <Suspense fallback={null}><StudioLink /></Suspense>
