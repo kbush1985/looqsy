@@ -79,6 +79,10 @@ export async function deleteAccount(userId: string, deleteSignIn: () => Promise<
       notices.push(...r.notices);
     }
 
+    // They may have joined the landing page email list before they had an account.
+    const user = await tx.query.users.findFirst({ where: eq(schema.users.id, userId), columns: { email: true } });
+    if (user?.email) await tx.delete(schema.waitlist).where(eq(schema.waitlist.email, user.email.toLowerCase()));
+
     // Activity stays in the funnel counts under a random id that isn't linked to anyone.
     await tx.update(schema.events).set({ userId: `deleted_${randomUUID()}` }).where(eq(schema.events.userId, userId));
     // Cascades to selfies, try-ons, LOOQ BOOK, bookings made as a client and their results.

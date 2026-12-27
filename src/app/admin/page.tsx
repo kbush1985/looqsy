@@ -45,6 +45,7 @@ export default async function Admin() {
           <div key={k} className="rounded-xl border border-neutral-200 p-3"><dt className="text-xs text-neutral-500">{k}</dt><dd className="text-2xl font-semibold">{v}</dd></div>
         ))}
       </dl>
+      <p className="text-sm"><Link href="/admin/waitlist" className="text-violet-700 underline">Email signups</Link></p>
       <section id="stylists" className="space-y-2">
         <h2 className="font-semibold">Stylists{waiting > 0 && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">{waiting} waiting for approval</span>}</h2>
         <p className="text-xs text-neutral-500">A stylist&apos;s page, looks and photos stay hidden from clients until you approve the page. Verifying the license is separate.</p>

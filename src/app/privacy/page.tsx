@@ -43,6 +43,7 @@ export default function Privacy() {
 
       <LegalSection title="What else we collect">
         <ul>
+          <li><strong>Email signups.</strong> If you leave your email on our home page, we keep the address, whether you said you are a client or a stylist, when you signed up, and which link brought you to us (for example, our Instagram). You don’t need an account.</li>
           <li><strong>Account details.</strong> Your name (from Google if you sign in that way, or when you add it; we ask for it when you request a booking), your email address, and whether you joined as a client or a stylist.</li>
           <li><strong>What you do with looks.</strong> The looks you try on, save, remove and rate.</li>
           <li><strong>Your agreement.</strong> When you upload a selfie, we record the wording you agreed to and when.</li>
@@ -63,6 +64,7 @@ export default function Privacy() {
         <ul>
           <li>To make your previews and keep your LOOQ BOOK.</li>
           <li>To send booking requests to stylists, and to email you about your bookings or your stylist page.</li>
+          <li>To email you news about LOOQSY, such as when it opens, if you signed up for that.</li>
           <li>To review new stylists’ pages and license details, and prepare their portfolio photos for try-on.</li>
           <li>To understand how the app is used, fix problems and improve it.</li>
           <li>To keep the service safe, enforce our <Link href="/terms" className="text-violet-700 underline">terms</Link> and meet legal obligations.</li>
@@ -74,7 +76,7 @@ export default function Privacy() {
           <li><strong>The stylist you ask to book.</strong> They see your name, the service and time, your note, and the preview you attached. They don’t see your original selfie or your other previews in the app.</li>
           <li><strong>Everyone, for stylist pages.</strong> A stylist’s name, bio, service area, Instagram handle, services, prices, portfolio photos and license status are public once we approve the page. Until then, only the stylist and the LOOQSY team can see it. The license number itself is not shown publicly.</li>
           <li><strong>The LOOQSY team.</strong> A small number of people who run LOOQSY can reach stored information when they need it to operate the service, give support or look into a problem.</li>
-          <li><strong>Companies that run the service for us.</strong> Vercel (app hosting), Neon (database), Cloudflare (photo storage and email forwarding), RunPod (AI servers), Clerk (sign-in) and Resend (emails the app sends). They may process information in the United States and other countries.</li>
+          <li><strong>Companies that run the service for us.</strong> Vercel (app hosting), Neon (database), Cloudflare (photo storage and email forwarding), RunPod (AI servers), Clerk (sign-in) and Resend (emails we send). They may process information in the United States and other countries.</li>
           <li><strong>When the law requires it,</strong> or when it is needed to protect someone’s safety or rights.</li>
           <li><strong>A new owner,</strong> if LOOQSY is sold or merged.</li>
         </ul>
@@ -87,12 +89,13 @@ export default function Privacy() {
           <li><strong>One saved look.</strong> “Remove” takes a look out of your LOOQ BOOK, but doesn’t delete the preview image.</li>
           <li><strong>Stylist portfolio photos.</strong> Removing a look takes it off your page. If a client has already tried it on, we keep the photo so their history still works. Email us if you need it deleted completely.</li>
           <li><strong>Your account.</strong> Open <Link href="/account" className="text-violet-700 underline">your account</Link> and choose “Delete my account”. This deletes your sign-in, your details, all your photos, your LOOQ BOOK, and your bookings with their notes, ratings and comments. Upcoming bookings are cancelled and we email the stylist. You can also email <ContactLink /> from the address on your account and ask us to do it. We may need to keep some records where the law requires it.</li>
+          <li><strong>Email signups.</strong> Email <ContactLink /> and we will take you off the list and delete your address from it. Deleting your account also removes its email address from the list.</li>
           <li><strong>A stylist’s account.</strong> This also deletes your page, license details, hours and portfolio photos. Upcoming bookings are cancelled and we email those clients. Previews that clients already made are pictures of them, so they keep those, along with the name of the look and of any service they booked, but not your name or photos.</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="How long we keep things">
-        <p>We don’t delete information automatically after a set time. We keep your selfie until you replace or delete it, and your previews, bookings and account details until you delete them or ask us to. After you delete your photos, we keep a record that a try-on took place and of what you agreed to when you uploaded your selfie, without the pictures. After you delete your account, we keep only activity counts that are no longer linked to you. Emails we already sent about a booking can’t be taken back.</p>
+        <p>We don’t delete information automatically after a set time. We keep your selfie until you replace or delete it, and your previews, bookings and account details until you delete them or ask us to. We keep an email signup until you ask us to delete it. After you delete your photos, we keep a record that a try-on took place and of what you agreed to when you uploaded your selfie, without the pictures. After you delete your account, we keep only activity counts that are no longer linked to you. Emails we already sent about a booking can’t be taken back.</p>
       </LegalSection>
 
       <LegalSection title="Cookies">

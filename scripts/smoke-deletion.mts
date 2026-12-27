@@ -95,7 +95,8 @@ await assert.rejects(deleteAccount(b.id, async () => { throw new Error('clerk do
 assert.ok(await user(b.id));
 assert.ok(await db.query.bookings.findFirst({ where: eq(s.bookings.id, b.next.id) }));
 
-// Client account.
+// Client account. Their email also leaves the landing page list; other addresses stay.
+await db.insert(s.waitlist).values([b.id, a.id].map((id) => ({ email: `${id}@test.local`.toLowerCase(), interest: 'client' as const })));
 let notices = await deleteAccount(b.id, async () => {});
 assert.deepEqual(notices.map((n) => n.to), [`${st.id}@test.local`], 'one email, for the upcoming booking');
 assert.equal(await user(b.id), undefined);
@@ -104,6 +105,7 @@ assert.equal((await db.select().from(s.bookings).where(eq(s.bookings.clientId, b
 assert.equal((await db.select().from(s.events).where(eq(s.events.userId, b.id))).length, 0);
 const kept = (await db.select().from(s.events)).filter((e) => e.props.tryonId === b.t.id);
 assert.match(kept[0].userId!, /^deleted_/);
+assert.deepEqual((await db.select().from(s.waitlist).where(like(s.waitlist.email, `${run}%`))).map((w) => w.email), [`${a.id}@test.local`]);
 console.log('ok client account');
 
 // Stylist account: their data goes, a client's own preview and history stay.

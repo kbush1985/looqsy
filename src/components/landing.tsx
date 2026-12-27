@@ -1,0 +1,42 @@
+import Link from 'next/link';
+import { WaitlistForm } from '@/components/waitlist-form';
+
+const steps = [
+  ['See the look', 'Try a stylist’s real work on your own photo with an AI preview.'],
+  ['Find the artist', 'Every look comes from the stylist who did it. Save your favorites to your LOOQ BOOK.'],
+  ['Book it', 'Send the stylist your look and ask for a time.'],
+];
+
+// The home page for visitors who aren't signed in, while LOOQSY is in development. Social profiles link here.
+export function Landing({ source }: { source: string | null }) {
+  return (
+    <div className="space-y-12 py-4 sm:py-8">
+      <section className="grid items-center gap-8 sm:grid-cols-2">
+        <div className="space-y-5">
+          <p className="text-xs font-semibold uppercase tracking-widest text-violet-600">Coming soon, starting in Atlanta</p>
+          <h1 className="text-4xl font-bold leading-tight">See the look.<br />Find the artist.<br />Book it.</h1>
+          <p className="text-neutral-600">Try a hairstyle on your own photo, then book the stylist who does it. We’re still building LOOQSY. Leave your email and we’ll tell you when it opens.</p>
+          <WaitlistForm source={source} />
+        </div>
+        {/* An illustration, not a client: we don't show try-ons of real people here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/landing-character.webp" width={800} height={800} alt="Illustration of a smiling woman with a curly high puff" className="w-full rounded-3xl" />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">How it will work</h2>
+        <ol className="grid gap-5 sm:grid-cols-3">
+          {steps.map(([name, text]) => (
+            <li key={name}><h3 className="font-semibold">{name}</h3><p className="text-neutral-600">{text}</p></li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="space-y-2 rounded-2xl bg-violet-50 p-5">
+        <h2 className="font-semibold">Do hair in Atlanta?</h2>
+        <p className="text-neutral-600">We’re looking for a small group of founding stylists now. It’s free during the pilot.</p>
+        <Link href="/stylists" className="inline-block font-medium text-violet-700 underline">See how to join</Link>
+      </section>
+    </div>
+  );
+}
