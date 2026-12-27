@@ -140,6 +140,15 @@ export const outcomes = pgTable('outcomes', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [uniqueIndex('outcomes_booking_idx').on(t.bookingId)]);
 
+// People who left an email on the landing page while LOOQSY is in development. They don't have accounts.
+export const waitlist = pgTable('waitlist', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull(), // lower case
+  interest: text('interest', { enum: ['client', 'stylist'] }).notNull(),
+  source: text('source'), // where they came from: ?from= on the link they opened
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex('waitlist_email_idx').on(t.email)]);
+
 // Funnel instrumentation (manuscript ch. 15).
 export const events = pgTable('events', {
   id: bigserial('id', { mode: 'number' }).primaryKey(),

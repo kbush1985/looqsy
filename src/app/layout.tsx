@@ -7,6 +7,7 @@ import { CONTACT_EMAIL } from '@/lib/legal';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL ?? 'https://looqsy.ai'),
   title: 'LOOQSY',
   description: 'See the look. Find the artist. Book it.',
   manifest: '/manifest.webmanifest',
