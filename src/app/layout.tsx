@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? 'https://looqsy.ai'),
   title: 'LOOQSY',
   description: 'See the look. Find the artist. Book it.',
-  twitter: { card: 'summary_large_image' },
   manifest: '/manifest.webmanifest',
 };
 export const viewport: Viewport = { themeColor: '#7c3aed', width: 'device-width', initialScale: 1 };
@@ -23,9 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-neutral-100 bg-white/90 px-4 py-3 backdrop-blur">
             <Link href="/" className="text-lg font-bold tracking-tight">LOOQSY</Link>
             <nav className="flex items-center gap-2.5 whitespace-nowrap text-xs sm:gap-4 sm:text-sm">
+              <Link href="/looks">Looks</Link>
               <Suspense fallback={null}>
               <Show when="signed-in">
-                <Link href="/looks">Looks</Link>
                 <Suspense fallback={null}><StudioLink /></Suspense>
                 <Link href="/book">LOOQ BOOK</Link>
                 <Link href="/bookings">Bookings</Link>

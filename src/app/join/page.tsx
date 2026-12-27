@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { WaitlistForm } from '@/components/waitlist-form';
 
@@ -16,8 +17,20 @@ const steps = [
   ['Book it', 'Send the stylist your look and ask for a time.'],
 ];
 
-// The home page for visitors who aren't signed in, while LOOQSY is in development. Social profiles link here.
-export function Landing({ source }: { source: string | null }) {
+const title = 'LOOQSY is coming soon to Atlanta';
+const description = 'Try a hairstyle on your own photo, then book the stylist who does it. Leave your email and we’ll tell you when it opens.';
+
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { title, description, url: '/join' },
+  twitter: { card: 'summary_large_image' },
+};
+
+// Email signup while LOOQSY is in development. Social profiles link here, with ?from= naming the profile.
+export default async function Join({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
+  const { from } = await searchParams;
+  const source = typeof from === 'string' ? from : null;
   return (
     <div className="space-y-12 py-4 sm:py-8">
       <section className="grid items-center gap-8 sm:grid-cols-2">
@@ -27,7 +40,7 @@ export function Landing({ source }: { source: string | null }) {
           <p className="text-neutral-600">Try a hairstyle on your own photo, then book the stylist who does it. We’re still building LOOQSY. Leave your email and we’ll tell you when it opens.</p>
           <WaitlistForm source={source} />
         </div>
-        {/* Real try-on results of a test candidate who agreed to appear on a public page. If they change their mind, remove this figure, public/landing and src/app/opengraph-image.png. */}
+        {/* Real try-on results of a test candidate who agreed to appear on a public page. If they change their mind, remove this figure, public/landing and opengraph-image.png. */}
         <figure className="space-y-2">
           <div className="grid grid-cols-2 gap-2">
             {looks.map(([file, alt]) => (

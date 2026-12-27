@@ -1,14 +1,6 @@
 import Link from 'next/link';
-import { auth } from '@clerk/nextjs/server';
-import { Landing } from '@/components/landing';
 
-// While LOOQSY is in development, visitors get the landing page and people with an account get the app's home.
-export default async function Home({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
-  const { userId } = await auth();
-  if (!userId) {
-    const { from } = await searchParams;
-    return <Landing source={typeof from === 'string' ? from : null} />;
-  }
+export default function Home() {
   return (
     <section className="space-y-6 py-10">
       <p className="text-xs font-semibold uppercase tracking-widest text-violet-600">Atlanta pilot</p>

@@ -43,7 +43,7 @@ export default function Privacy() {
 
       <LegalSection title="What else we collect">
         <ul>
-          <li><strong>Email signups.</strong> If you leave your email on our home page, we keep the address, whether you said you are a client or a stylist, when you signed up, and which link brought you to us (for example, our Instagram). You don’t need an account.</li>
+          <li><strong>Email signups.</strong> If you leave your email on our signup page, we keep the address, whether you said you are a client or a stylist, when you signed up, and which link brought you to us (for example, our Instagram). You don’t need an account.</li>
           <li><strong>Account details.</strong> Your name (from Google if you sign in that way, or when you add it; we ask for it when you request a booking), your email address, and whether you joined as a client or a stylist.</li>
           <li><strong>What you do with looks.</strong> The looks you try on, save, remove and rate.</li>
           <li><strong>Your agreement.</strong> When you upload a selfie, we record the wording you agreed to and when.</li>

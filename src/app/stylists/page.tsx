@@ -8,7 +8,7 @@ const description = 'Let clients try your work on their own photo, then request 
 export const metadata: Metadata = {
   title: `${title} | LOOQSY`,
   description,
-  openGraph: { title, description, images: '/opengraph-image.png' },
+  openGraph: { title, description },
 };
 
 const steps = [
