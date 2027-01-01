@@ -5,6 +5,7 @@ import { db, schema } from '@/db';
 import { storage } from '@/lib/storage';
 import { getProvider, isAsync, type AsyncTryOnProvider } from '@/lib/engine';
 import { track } from '@/lib/events';
+import { asksForBareSkin } from '@/lib/tryon-text';
 
 const MAX_ATTEMPTS = 2;
 
@@ -59,6 +60,7 @@ async function processOne(id: string) {
       if (!look.hairRefKey || !look.hairRefApprovedAt || !look.tryonDescription) {
         throw new Error('Look not ready for try-on');
       }
+      if (asksForBareSkin(look.tryonDescription, look.tryonExtra)) throw new Error('Look not ready for try-on: its description mentions bare skin');
       const ttl = 1800; // covers a cold start plus queueing
       const resultKey = attemptKey(id, t.attempts);
       const [selfieUrl, hairRefUrl, uploadUrl] = await Promise.all([

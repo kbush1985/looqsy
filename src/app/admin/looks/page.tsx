@@ -3,8 +3,9 @@ import { desc, ne } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { storage } from '@/lib/storage';
-import { inputCls } from '@/components/fields';
-import { checkHairRef, prepareHairRef, saveLookText, setHairRefApproved } from './actions';
+import { unsafeTryonWords } from '@/lib/tryon-text';
+import { checkHairRef, prepareHairRef, setHairRefApproved } from './actions';
+import { LookTextForm } from './look-text-form';
 
 const EXAMPLES = {
   braids: 'Side-swept lemonade braids: small cornrows braided flat to the scalp, all running sideways across the head in curved diagonal rows from the left side of the picture over to the right side, with thin, clean scalp lines between the rows. None of the rows run straight back from the forehead and there is no center part. All of the length hangs over the shoulder on the right side of the picture as small braids mixed with loose curly strands, past the chest. The left side is braided close to the head with the ear showing and no hair hanging down. Soft laid baby hairs along the hairline, jet black.',
@@ -20,6 +21,7 @@ export default async function AdminLooks() {
     photo: await storage.signedUrl(l.imageKey),
     ref: l.hairRefKey && !l.hairRefJobId ? await storage.signedUrl(l.hairRefKey) : null,
   })));
+  const unsafe = looks.map((l) => unsafeTryonWords(l.tryonDescription, l.tryonExtra));
   const ready = looks.filter((l) => l.hairRefApprovedAt).length;
   const btn = 'rounded-full border border-neutral-300 px-3 py-1 text-xs';
 
@@ -70,27 +72,18 @@ export default async function AdminLooks() {
                 </>
               )}
             </div>
-            <form action={saveLookText} className="space-y-2">
-              <input type="hidden" name="id" value={l.id} />
-              <label className="block text-sm">Description the model is given
-                <textarea name="description" defaultValue={l.tryonDescription ?? ''} rows={4} maxLength={1000} className={inputCls}
-                  placeholder="e.g. a voluminous high-top puff, brushed smoothly straight back into the puff with no parting" />
-              </label>
-              <label className="block text-sm">Extra instruction (optional)
-                <input name="extra" defaultValue={l.tryonExtra ?? ''} className={inputCls} placeholder="e.g. There is no visible line or parting on the scalp." />
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="touchup" defaultChecked={l.tryonTouchup} /> Run the part-line touch-up on results
-              </label>
-              <button className={btn}>Save text</button>
-              <p className="text-xs text-neutral-500">Saving changes clears the approval.</p>
-            </form>
+            <LookTextForm id={l.id} description={l.tryonDescription ?? ''} extra={l.tryonExtra ?? ''} touchup={l.tryonTouchup} />
+            {unsafe[i] && (
+              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                Take out &ldquo;{unsafe[i]}&rdquo; and save before you approve this look. Words about the body or clothes can make the try-on change what the client is wearing.
+              </p>
+            )}
             <form action={setHairRefApproved}>
               <input type="hidden" name="id" value={l.id} />
               {l.hairRefApprovedAt ? (
                 <button name="approve" value="false" className={btn}>Withdraw approval</button>
               ) : (
-                <button name="approve" value="true" disabled={!urls[i].ref || !l.tryonDescription}
+                <button name="approve" value="true" disabled={!urls[i].ref || !l.tryonDescription || !!unsafe[i]}
                   className="rounded-full bg-violet-600 px-3 py-1 text-xs text-white disabled:opacity-40">Approve for try-on</button>
               )}
             </form>
@@ -116,7 +109,8 @@ function DescriptionGuide() {
           <li><strong>Braids:</strong> which way the rows run and where the length hangs. Use the left and right side of the picture, not of the person.</li>
           <li><strong>Length and texture:</strong> where the hair ends, and how curly or straight it is.</li>
         </ul>
-        <p>Describe only the hair. Don&apos;t mention the face or eyebrows, because the model may redraw them.</p>
+        <p>Describe only the hair. Don&apos;t mention the face or eyebrows, because the model may redraw them. Never write about shoulders, skin or clothes: in a test, &ldquo;the neck and shoulders are bare&rdquo; removed the person&apos;s shirt. Saying where the hair ends, such as &ldquo;above the shoulders&rdquo;, is fine.</p>
+        <p>Say where the hair is, not what is missing. &ldquo;All of the hair is in the knots&rdquo; works. &ldquo;No hair hangs down&rdquo; added hanging braids.</p>
         <div>
           <p className="font-medium">Example: braids swept to one side</p>
           <p className="text-neutral-600">{EXAMPLES.braids}</p>
