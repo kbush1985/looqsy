@@ -28,6 +28,10 @@ Smoke test for photo deletion, account deletion and photo metadata (local databa
 
     npx tsx --conditions=react-server --env-file=.env scripts/smoke-deletion.mts
 
+Smoke test for the public "tried on" count on looks (local database only):
+
+    npx tsx --conditions=react-server --env-file=.env scripts/smoke-tried-on.mts
+
 ## Deploying (confirmed hosting: Vercel, Neon, Cloudflare R2)
 
 1. **Neon**: create a project and copy its pooled connection string into `DATABASE_URL`. Run `npm run db:migrate` against it.

@@ -75,6 +75,7 @@ export default function Privacy() {
         <ul>
           <li><strong>The stylist you ask to book.</strong> They see your name, the service and time, your note, and the preview you attached. They don’t see your original selfie or your other previews in the app.</li>
           <li><strong>Everyone, for stylist pages.</strong> A stylist’s name, bio, service area, Instagram handle, services, prices, portfolio photos and license status are public once we approve the page. Until then, only the stylist and the LOOQSY team can see it. The license number itself is not shown publicly.</li>
+          <li><strong>Everyone, for how often a look is tried on.</strong> Each look shows the number of times it has been tried on. It is only a number. We don’t show who tried it on.</li>
           <li><strong>The LOOQSY team.</strong> A small number of people who run LOOQSY can reach stored information when they need it to operate the service, give support or look into a problem.</li>
           <li><strong>Companies that run the service for us.</strong> Vercel (app hosting), Neon (database), Cloudflare (photo storage and email forwarding), RunPod (AI servers), Clerk (sign-in) and Resend (emails we send). They may process information in the United States and other countries.</li>
           <li><strong>When the law requires it,</strong> or when it is needed to protect someone’s safety or rights.</li>

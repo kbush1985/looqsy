@@ -7,10 +7,12 @@ import { SELFIE_CONSENT } from '@/lib/consent';
 import { currentSelfie, lookForViewer, otherLooksForService } from '@/lib/looks';
 import { storage } from '@/lib/storage';
 import { money } from '@/lib/format';
+import { triedOnCounts } from '@/lib/tried-on';
 import { ActionForm } from '@/components/action-form';
 import { LookStrip } from '@/components/look-strip';
 import { PreviewNotice, VerificationBadge } from '@/components/fields';
 import { TrackView } from '@/components/track-view';
+import { TriedOnLine } from '@/components/tried-on';
 import { tryWithCurrentSelfie, uploadSelfieAndTry } from '@/app/tryons/actions';
 
 function SelfieUpload({ lookId, again }: { lookId: string; again?: boolean }) {
@@ -38,9 +40,10 @@ export default async function LookPage({ params }: { params: Promise<{ id: strin
   const row = await lookForViewer(id, user);
   if (!row) notFound();
   const { look, producer, live } = row;
-  const [img, service] = await Promise.all([
+  const [img, service, triedOn] = await Promise.all([
     storage.signedUrl(look.imageKey),
     look.serviceId ? db.query.services.findFirst({ where: eq(schema.services.id, look.serviceId) }) : null,
+    triedOnCounts([look.id]),
   ]);
   const others = service?.active ? await otherLooksForService(service.id, look.id) : [];
   const otherUrls = await Promise.all(others.map((l) => storage.signedUrl(l.imageKey)));
@@ -55,6 +58,7 @@ export default async function LookPage({ params }: { params: Promise<{ id: strin
       <div className="space-y-1">
         <h1 className="text-2xl font-bold">{look.title}</h1>
         <p className="text-sm">by <Link href={`/s/${producer.slug}`} className="font-medium underline">{producer.displayName}</Link> <VerificationBadge state={producer.verification} /></p>
+        <TriedOnLine count={triedOn.get(look.id)} />
         {attrs.length > 0 && <p className="text-sm text-neutral-600">{attrs.join(' · ')}</p>}
         {service && service.active && <p className="text-sm text-neutral-600">{service.name} · {money(service.priceCents)} · {service.durationMinutes} min</p>}
       </div>
