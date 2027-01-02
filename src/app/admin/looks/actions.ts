@@ -6,6 +6,8 @@ import { db, schema } from '@/db';
 import { requireUser } from '@/lib/auth';
 import { storage } from '@/lib/storage';
 import { runpodApi } from '@/lib/engine/runpod';
+import { unsafeTryonWords } from '@/lib/tryon-text';
+import type { ActionState } from '@/components/action-form';
 
 // Try-on setup for catalogue looks (decisions 10-12). Each look needs a hair-only reference made from
 // its photo and a written description, both checked by a person before clients can try it on.
@@ -15,14 +17,17 @@ const id = (fd: FormData) => z.uuid().parse(fd.get('id'));
 const refMode = z.enum(['scored', 'tight', 'hairline']);
 const done = () => revalidatePath('/admin/looks');
 
-export async function saveLookText(fd: FormData) {
+export async function saveLookText(_: ActionState, fd: FormData): Promise<ActionState> {
   await requireUser(['admin']);
   const text = (k: string) => String(fd.get(k) ?? '').trim().slice(0, 1000) || null;
+  const unsafe = unsafeTryonWords(text('description'), text('extra'));
+  if (unsafe) return { error: `Not saved. Take out “${unsafe}”. Words about the body or clothes can make the try-on change what the client is wearing. Describe only the hair.` };
   // Changing what the model is told needs a fresh check, so it clears the approval.
   await db.update(schema.looks).set({
     tryonDescription: text('description'), tryonExtra: text('extra'), tryonTouchup: fd.get('touchup') === 'on', hairRefApprovedAt: null,
   }).where(eq(schema.looks.id, id(fd)));
   done();
+  return { ok: true };
 }
 
 // Asks the RunPod worker to cut the hair out of the look photo and grey everything else.
@@ -66,6 +71,7 @@ export async function setHairRefApproved(fd: FormData) {
   const look = await db.query.looks.findFirst({ where: eq(schema.looks.id, id(fd)) });
   if (!look) return;
   if (approve && (!look.hairRefKey || look.hairRefJobId || !look.tryonDescription)) return; // nothing to approve yet
+  if (approve && unsafeTryonWords(look.tryonDescription, look.tryonExtra)) return; // the page says what to take out
   await db.update(schema.looks).set({ hairRefApprovedAt: approve ? new Date() : null }).where(eq(schema.looks.id, look.id));
   done();
 }
