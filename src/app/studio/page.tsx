@@ -6,11 +6,13 @@ import { requireUser } from '@/lib/auth';
 import { getProducerForUser, isPublic } from '@/lib/producers';
 import { storage } from '@/lib/storage';
 import { appUrl } from '@/lib/url';
+import { triedOnCounts } from '@/lib/tried-on';
 import { LOOK_ATTRIBUTES, WEEKDAYS, minutesToLabel, money } from '@/lib/format';
 import { ActionForm } from '@/components/action-form';
 import { Field, VerificationBadge, inputCls } from '@/components/fields';
 import { LookServiceSelect } from '@/components/look-service-select';
 import { ContactLink } from '@/components/legal';
+import { TriedOnBadge } from '@/components/tried-on';
 import { saveProfile, addService, toggleService, addAvailability, removeAvailability, addLook, deleteLook, saveLookService, saveServiceLooks } from './actions';
 
 type Producer = typeof schema.producers.$inferSelect;
@@ -54,7 +56,10 @@ export default async function Studio() {
     db.query.looks.findMany({ where: and(eq(schema.looks.producerId, p.id), eq(schema.looks.hidden, false)), orderBy: asc(schema.looks.createdAt) }),
     db.$count(schema.bookings, and(eq(schema.bookings.producerId, p.id), eq(schema.bookings.status, 'requested'))),
   ]);
-  const lookUrls = await Promise.all(looks.map((l) => storage.signedUrl(l.imageKey)));
+  const [lookUrls, triedOn] = await Promise.all([
+    Promise.all(looks.map((l) => storage.signedUrl(l.imageKey))),
+    triedOnCounts(looks.map((l) => l.id)),
+  ]);
   const shareUrl = `${await appUrl()}/s/${p.slug}`;
   const qr = await QRCode.toString(`${shareUrl}?ref=qr`, { type: 'svg', margin: 1, width: 160 });
 
@@ -113,8 +118,11 @@ export default async function Studio() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {looks.map((l, i) => (
               <li key={l.id} className="space-y-1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={lookUrls[i]} alt={l.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
+                <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={lookUrls[i]} alt={l.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
+                  <TriedOnBadge count={triedOn.get(l.id)} />
+                </div>
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="truncate">{l.title}</span>
                   <form action={deleteLook}><input type="hidden" name="id" value={l.id} /><button className="text-xs text-neutral-500 hover:text-red-600">Remove</button></form>

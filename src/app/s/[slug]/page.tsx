@@ -7,7 +7,9 @@ import { canPreview, isPublic } from '@/lib/producers';
 import { storage } from '@/lib/storage';
 import { TrackView } from '@/components/track-view';
 import { money } from '@/lib/format';
+import { triedOnCounts } from '@/lib/tried-on';
 import { LookStrip } from '@/components/look-strip';
+import { TriedOnBadge } from '@/components/tried-on';
 import { PreviewNotice, VerificationBadge } from '@/components/fields';
 
 // Public stylist portfolio. This is the share link and QR target (Producer Evangelism, manuscript ch. 30).
@@ -24,7 +26,10 @@ export default async function StylistPage({ params, searchParams }: {
     db.query.looks.findMany({ where: and(eq(schema.looks.producerId, p.id), eq(schema.looks.hidden, false)), orderBy: asc(schema.looks.createdAt) }),
     db.query.services.findMany({ where: and(eq(schema.services.producerId, p.id), eq(schema.services.active, true)), orderBy: asc(schema.services.name) }),
   ]);
-  const urls = await Promise.all(looks.map((l) => storage.signedUrl(l.imageKey)));
+  const [urls, triedOn] = await Promise.all([
+    Promise.all(looks.map((l) => storage.signedUrl(l.imageKey))),
+    triedOnCounts(looks.map((l) => l.id)),
+  ]);
 
   const service = new Map<string | null, (typeof services)[number]>(services.map((s) => [s.id, s]));
 
@@ -48,8 +53,11 @@ export default async function StylistPage({ params, searchParams }: {
             {looks.map((l, i) => (
               <li key={l.id}>
                 <Link href={`/looks/${l.id}`} className="block space-y-1">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={urls[i]} alt={l.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
+                  <span className="relative block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={urls[i]} alt={l.title} className="aspect-[3/4] w-full rounded-xl object-cover" />
+                    <TriedOnBadge count={triedOn.get(l.id)} />
+                  </span>
                   <span className="block truncate text-sm">{l.title}</span>
                   {service.has(l.serviceId) && <span className="block truncate text-xs text-neutral-500">{service.get(l.serviceId)!.name} · {money(service.get(l.serviceId)!.priceCents)}</span>}
                 </Link>
